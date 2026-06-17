@@ -1,16 +1,77 @@
-import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { CLIP_SHAPES } from '../../content/clipShapes'
 import { SECTIONS } from '../../content/sections'
 import {
   LIVING_NETWORK_CAPTION,
   LIVING_NETWORK_CONNECTIONS,
   LIVING_NETWORK_HOTSPOTS,
   LIVING_NETWORK_MAP_SRC,
+  type LivingNetworkHotspot,
 } from '../../content/hotspots'
+import { useClipPathMorph } from '../../hooks/useClipPathMorph'
 import { gsap } from '../../lib/gsap'
 import '../HeroTypography.css'
 import './LivingNetworkSection.css'
 
 const SCROLL_DISTANCE = () => Math.round(window.innerHeight * 1.15)
+const MOBILE_BREAKPOINT = 768
+
+type LivingNetworkHotspotNodeProps = {
+  hotspot: LivingNetworkHotspot
+  simplified: boolean
+}
+
+function LivingNetworkHotspotNode({ hotspot, simplified }: LivingNetworkHotspotNodeProps) {
+  const hotspotRef = useRef<HTMLDivElement>(null)
+  const shieldRef = useRef<HTMLDivElement>(null)
+  const { morphTo, morphFrom, kill } = useClipPathMorph(shieldRef, {
+    fromPath: CLIP_SHAPES.hotspotIdle,
+    toPath: CLIP_SHAPES.hotspotExpanded,
+    duration: 0.4,
+    simplified,
+  })
+
+  useEffect(() => {
+    const hotspotEl = hotspotRef.current
+    if (!hotspotEl) return
+
+    const onEnter = () => {
+      morphTo()
+      if (simplified) {
+        gsap.to(hotspotEl, { scale: 1.08, duration: 0.3, ease: 'power2.out', overwrite: 'auto' })
+      }
+    }
+
+    const onLeave = () => {
+      morphFrom()
+      if (simplified) {
+        gsap.to(hotspotEl, { scale: 1, duration: 0.3, ease: 'power2.out', overwrite: 'auto' })
+      }
+    }
+
+    hotspotEl.addEventListener('mouseenter', onEnter)
+    hotspotEl.addEventListener('mouseleave', onLeave)
+
+    return () => {
+      hotspotEl.removeEventListener('mouseenter', onEnter)
+      hotspotEl.removeEventListener('mouseleave', onLeave)
+      kill()
+    }
+  }, [kill, morphFrom, morphTo, simplified])
+
+  return (
+    <div
+      ref={hotspotRef}
+      className="living-network__hotspot"
+      style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%` }}
+    >
+      <div ref={shieldRef} className="living-network__hotspot-shield" aria-hidden="true" />
+      <span className="living-network__hotspot-pulse" />
+      <span className="living-network__hotspot-core" />
+      <span className="living-network__hotspot-label">{hotspot.label}</span>
+    </div>
+  )
+}
 
 type LivingNetworkSectionProps = {
   enabled?: boolean
@@ -21,6 +82,7 @@ export default function LivingNetworkSection({ enabled = true }: LivingNetworkSe
   const stickyRef = useRef<HTMLDivElement>(null)
   const meshRef = useRef<SVGSVGElement>(null)
   const hotspotsRef = useRef<HTMLDivElement>(null)
+  const [simplified, setSimplified] = useState(false)
 
   const hotspotMap = useMemo(
     () => new Map(LIVING_NETWORK_HOTSPOTS.map((hotspot) => [hotspot.id, hotspot])),
@@ -41,6 +103,22 @@ export default function LivingNetworkSection({ enabled = true }: LivingNetworkSe
       }).filter(Boolean) as Array<{ id: string; d: string }>,
     [hotspotMap],
   )
+
+  useEffect(() => {
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const touchQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px), (pointer: coarse)`)
+
+    const update = () => setSimplified(motionQuery.matches || touchQuery.matches)
+    update()
+
+    motionQuery.addEventListener('change', update)
+    touchQuery.addEventListener('change', update)
+
+    return () => {
+      motionQuery.removeEventListener('change', update)
+      touchQuery.removeEventListener('change', update)
+    }
+  }, [])
 
   useEffect(() => {
     if (!enabled) return
@@ -179,15 +257,7 @@ export default function LivingNetworkSection({ enabled = true }: LivingNetworkSe
 
             <div ref={hotspotsRef} className="living-network__hotspots">
               {LIVING_NETWORK_HOTSPOTS.map((hotspot) => (
-                <div
-                  key={hotspot.id}
-                  className="living-network__hotspot"
-                  style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%` }}
-                >
-                  <span className="living-network__hotspot-pulse" />
-                  <span className="living-network__hotspot-core" />
-                  <span className="living-network__hotspot-label">{hotspot.label}</span>
-                </div>
+                <LivingNetworkHotspotNode key={hotspot.id} hotspot={hotspot} simplified={simplified} />
               ))}
             </div>
           </div>

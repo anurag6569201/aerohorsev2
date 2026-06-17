@@ -14,7 +14,7 @@ export default function SiteFooter() {
     <footer className="site-footer" id={SECTIONS.footer.id}>
       <div className="site-footer__inner">
         <a className="site-footer__brand" href="/" aria-label="Aerohorse Technologies home">
-          <img className="site-footer__logo" src="/navbar_logo.png" alt="" />
+          <img className="site-footer__logo" src="/navbar_logo.png" alt="" loading="lazy" decoding="async" />
         </a>
 
         <div className="site-footer__center">

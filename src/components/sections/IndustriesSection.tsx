@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { INDUSTRY_PANELS, type IndustryIcon } from '../../content/industries'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import { CLIP_SHAPES } from '../../content/clipShapes'
+import { INDUSTRY_PANELS, type IndustryIcon, type IndustryPanel } from '../../content/industries'
 import { SECTIONS } from '../../content/sections'
+import { useClipPathMorph } from '../../hooks/useClipPathMorph'
 import { gsap, ScrollTrigger } from '../../lib/gsap'
 import './IndustriesSection.css'
 
@@ -41,6 +43,116 @@ function IndustryIconGlyph({ icon }: { icon: IndustryIcon }) {
 }
 
 const INACTIVE_OPACITY = 0.28
+const MOBILE_BREAKPOINT = 768
+
+type IndustryPanelCardProps = {
+  panel: IndustryPanel
+  index: number
+  isActive: boolean
+  activeIndexRef: RefObject<number>
+  simplified: boolean
+}
+
+function IndustryPanelCard({
+  panel,
+  index,
+  isActive,
+  activeIndexRef,
+  simplified,
+}: IndustryPanelCardProps) {
+  const panelRef = useRef<HTMLElement>(null)
+  const revealRef = useRef<HTMLDivElement>(null)
+  const { morphTo, morphFrom, kill } = useClipPathMorph(revealRef, {
+    fromPath: CLIP_SHAPES.panelRevealStart,
+    toPath: CLIP_SHAPES.panelRevealEnd,
+    simplified,
+  })
+
+  useEffect(() => {
+    const panelEl = panelRef.current
+    if (!panelEl || simplified) return
+
+    const onEnter = () => {
+      gsap.to(panelEl, {
+        scale: 1.012,
+        filter: 'brightness(1.1)',
+        duration: 0.4,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      })
+      morphTo()
+    }
+
+    const onLeave = () => {
+      const isActivePanel = index === activeIndexRef.current
+      gsap.to(panelEl, {
+        scale: 1,
+        filter: isActivePanel ? 'brightness(1.04)' : 'brightness(0.88)',
+        duration: 0.35,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      })
+      morphFrom()
+    }
+
+    panelEl.addEventListener('mouseenter', onEnter)
+    panelEl.addEventListener('mouseleave', onLeave)
+
+    return () => {
+      panelEl.removeEventListener('mouseenter', onEnter)
+      panelEl.removeEventListener('mouseleave', onLeave)
+      kill()
+    }
+  }, [activeIndexRef, index, kill, morphFrom, morphTo, simplified])
+
+  useEffect(() => {
+    const panelEl = panelRef.current
+    if (!panelEl || !simplified) return
+
+    const onEnter = () => {
+      gsap.to(panelEl, { scale: 1.02, opacity: 1, duration: 0.3, ease: 'power2.out', overwrite: 'auto' })
+    }
+
+    const onLeave = () => {
+      const isActivePanel = index === activeIndexRef.current
+      gsap.to(panelEl, {
+        scale: 1,
+        opacity: isActivePanel ? 1 : INACTIVE_OPACITY,
+        duration: 0.3,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      })
+    }
+
+    panelEl.addEventListener('mouseenter', onEnter)
+    panelEl.addEventListener('mouseleave', onLeave)
+
+    return () => {
+      panelEl.removeEventListener('mouseenter', onEnter)
+      panelEl.removeEventListener('mouseleave', onLeave)
+    }
+  }, [activeIndexRef, index, simplified])
+
+  return (
+    <article
+      ref={panelRef}
+      className={`industries__panel${isActive ? ' industries__panel--active' : ''}`}
+      data-cursor-video=""
+    >
+      <div ref={revealRef} className="industries__panel-reveal" aria-hidden="true" />
+      <div className="industries__panel-icon">
+        <IndustryIconGlyph icon={panel.icon} />
+      </div>
+      <div className="industries__panel-body">
+        <h3 className="industries__panel-title">{panel.title}</h3>
+        <p className="industries__panel-copy">{panel.description}</p>
+      </div>
+      <span className="industries__panel-arrow" aria-hidden="true">
+        →
+      </span>
+    </article>
+  )
+}
 
 type IndustriesSectionProps = {
   enabled?: boolean
@@ -51,8 +163,25 @@ export default function IndustriesSection({ enabled = true }: IndustriesSectionP
   const panelsRef = useRef<HTMLDivElement>(null)
   const activeIndexRef = useRef(0)
   const [activeIndex, setActiveIndex] = useState(0)
+  const [simplified, setSimplified] = useState(false)
 
   activeIndexRef.current = activeIndex
+
+  useEffect(() => {
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const touchQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px), (pointer: coarse)`)
+
+    const update = () => setSimplified(motionQuery.matches || touchQuery.matches)
+    update()
+
+    motionQuery.addEventListener('change', update)
+    touchQuery.addEventListener('change', update)
+
+    return () => {
+      motionQuery.removeEventListener('change', update)
+      touchQuery.removeEventListener('change', update)
+    }
+  }, [])
 
   useEffect(() => {
     if (!enabled) return
@@ -78,74 +207,6 @@ export default function IndustriesSection({ enabled = true }: IndustriesSectionP
 
     return () => {
       triggers.forEach((trigger) => trigger?.kill())
-    }
-  }, [enabled])
-
-  useEffect(() => {
-    if (!enabled) return
-
-    const panels = panelsRef.current
-    if (!panels) return
-
-    const panelElements = panels.querySelectorAll<HTMLElement>('.industries__panel')
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) return
-
-    const hoverCleanups: Array<() => void> = []
-
-    panelElements.forEach((panel, index) => {
-      const reveal = panel.querySelector<HTMLElement>('.industries__panel-reveal')
-      gsap.set(reveal, { clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)' })
-
-      const onEnter = () => {
-        gsap.to(panel, {
-          scale: 1.012,
-          filter: 'brightness(1.1)',
-          duration: 0.4,
-          ease: 'power2.out',
-          overwrite: 'auto',
-        })
-
-        if (reveal) {
-          gsap.to(reveal, {
-            clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
-            duration: 0.45,
-            ease: 'power3.out',
-            overwrite: 'auto',
-          })
-        }
-      }
-
-      const onLeave = () => {
-        const isActive = index === activeIndexRef.current
-        gsap.to(panel, {
-          scale: 1,
-          filter: isActive ? 'brightness(1.04)' : 'brightness(0.88)',
-          duration: 0.35,
-          ease: 'power2.out',
-          overwrite: 'auto',
-        })
-
-        if (reveal) {
-          gsap.to(reveal, {
-            clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)',
-            duration: 0.35,
-            ease: 'power2.inOut',
-            overwrite: 'auto',
-          })
-        }
-      }
-
-      panel.addEventListener('mouseenter', onEnter)
-      panel.addEventListener('mouseleave', onLeave)
-      hoverCleanups.push(() => {
-        panel.removeEventListener('mouseenter', onEnter)
-        panel.removeEventListener('mouseleave', onLeave)
-      })
-    })
-
-    return () => {
-      hoverCleanups.forEach((fn) => fn())
     }
   }, [enabled])
 
@@ -184,22 +245,14 @@ export default function IndustriesSection({ enabled = true }: IndustriesSectionP
 
         <div ref={panelsRef} className="industries__panels">
           {INDUSTRY_PANELS.map((panel, index) => (
-            <article
+            <IndustryPanelCard
               key={panel.id}
-              className={`industries__panel${index === activeIndex ? ' industries__panel--active' : ''}`}
-            >
-              <div className="industries__panel-reveal" aria-hidden="true" />
-              <div className="industries__panel-icon">
-                <IndustryIconGlyph icon={panel.icon} />
-              </div>
-              <div className="industries__panel-body">
-                <h3 className="industries__panel-title">{panel.title}</h3>
-                <p className="industries__panel-copy">{panel.description}</p>
-              </div>
-              <span className="industries__panel-arrow" aria-hidden="true">
-                →
-              </span>
-            </article>
+              panel={panel}
+              index={index}
+              isActive={index === activeIndex}
+              activeIndexRef={activeIndexRef}
+              simplified={simplified}
+            />
           ))}
         </div>
       </div>

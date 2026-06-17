@@ -5,7 +5,9 @@ import { SECTIONS } from '../content/sections'
 import { useScrollExperience } from '../hooks/useScrollExperience'
 import type { DroneViewId } from '../lib/computeDroneCameraViews'
 import type { DroneCalloutOverlay } from '../lib/droneCalloutLayout'
+import { ScrollTrigger } from '../lib/gsap'
 import ScrollEngineProvider from '../scroll/ScrollEngineProvider'
+import CustomCursor from './cursor/CustomCursor'
 import ExperienceOverlays from './overlays/ExperienceOverlays'
 import SectionNavRail from './overlays/SectionNavRail'
 import CommandLayerSection from './sections/CommandLayerSection'
@@ -55,6 +57,7 @@ function LandingPageContent() {
   const [activeView, setActiveView] = useState<DroneViewId>('gimbal-pov')
   const [landingAutoplay, setLandingAutoplay] = useState<LandingAutoplayDirection | null>(null)
   const [landingProgress, setLandingProgress] = useState(0)
+  const [heroCanvasActive, setHeroCanvasActive] = useState(true)
   const [selectedMesh, setSelectedMesh] = useState<Mesh | null>(null)
   const calloutOverlayRef = useRef<DroneCalloutOverlay | null>(null)
   const isLoaded = videoReady && droneReady
@@ -142,6 +145,25 @@ function LandingPageContent() {
     }
   }, [isLoaded])
 
+  useEffect(() => {
+    if (!isLoaded) return
+
+    const track = scrollTrackRef.current
+    if (!track) return
+
+    const trigger = ScrollTrigger.create({
+      trigger: track,
+      start: 'top top',
+      end: 'bottom top',
+      onLeave: () => setHeroCanvasActive(false),
+      onEnterBack: () => setHeroCanvasActive(true),
+    })
+
+    return () => {
+      trigger.kill()
+    }
+  }, [isLoaded])
+
   const showLandingNavbar = activeView === 'front' && landingAutoplay !== 'reverse'
   const showSelectionCallout = showLandingNavbar && selectedMesh !== null
   const showSectionNav = isLoaded && (showLandingNavbar || landingProgress > 0)
@@ -150,6 +172,8 @@ function LandingPageContent() {
     : activeView === 'front'
       ? 1
       : 0
+
+  const heroFrameloop = heroCanvasActive || landingAutoplay !== null ? 'always' : 'demand'
 
   return (
     <>
@@ -184,13 +208,21 @@ function LandingPageContent() {
                 } as CSSProperties
               }
             >
-              <img className="lens-experience__earth-image" src="/earth_rising.png" alt="" />
+              <img
+                className="lens-experience__earth-image"
+                src="/earth_rising.png"
+                alt=""
+                fetchPriority="high"
+                loading="eager"
+                decoding="async"
+              />
             </div>
             <HeroTypography visible={showLandingNavbar} />
             <Canvas
               className="lens-experience__canvas"
               camera={{ position: [0, 0, 10], fov: 45, near: 0.01, far: 1000 }}
               dpr={[1, 2]}
+              frameloop={heroFrameloop}
               gl={{ antialias: true, alpha: true }}
               onCreated={({ gl }) => {
                 gl.setClearColor(0x000000, 0)
@@ -248,6 +280,7 @@ function LandingPageContent() {
 
         <SectionNavRail visible={showSectionNav} />
         <ExperienceOverlays enabled={isLoaded} />
+        <CustomCursor enabled={isLoaded} />
       </div>
     </>
   )

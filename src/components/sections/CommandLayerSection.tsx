@@ -7,6 +7,7 @@ import {
 } from '../../content/commandFeatures'
 import { SECTIONS } from '../../content/sections'
 import { gsap } from '../../lib/gsap'
+import ClipPathMouseLayers from '../effects/ClipPathMouseLayers'
 import '../HeroTypography.css'
 import './CommandLayerSection.css'
 
@@ -134,6 +135,7 @@ export default function CommandLayerSection({ enabled = true }: CommandLayerSect
       data-section={SECTIONS.commandLayer.number}
     >
       <div className="command-layer__media" aria-hidden="true">
+        <ClipPathMouseLayers imageSrc={COMMAND_LAYER_BG_SRC} enabled={enabled} />
         <div
           ref={bgRef}
           className="command-layer__bg command-layer__bg--fallback"

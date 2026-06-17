@@ -186,7 +186,14 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
     >
       <div ref={stickyRef} className="infra-section__sticky">
         <div className="infra-section__media" aria-hidden="true">
-          <img ref={imageRef} className="infra-section__image" src="/infra.png" alt="" />
+          <img
+            ref={imageRef}
+            className="infra-section__image"
+            src="/infra.png"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
         </div>
 
         <div className="infra-section__vignette" aria-hidden="true" />

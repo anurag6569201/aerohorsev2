@@ -84,7 +84,6 @@
     rgba(168, 85, 247, 0.06) 42%,
     transparent 72%
   );
-  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
   pointer-events: none;
 }
 

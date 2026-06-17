@@ -70,9 +70,10 @@ export default function ExperienceOverlays({ enabled = true }: ExperienceOverlay
       }
 
       if (warp) {
-        const tiltX = Math.max(-2.2, Math.min(2.2, velocity * 0.0045))
-        const skewY = Math.max(-0.6, Math.min(0.6, velocity * 0.0012))
-        warp.style.transform = `perspective(1200px) rotateX(${tiltX}deg) skewY(${skewY}deg)`
+        const tiltX = Math.max(-5.5, Math.min(5.5, velocity * 0.009))
+        const skewY = Math.max(-1.4, Math.min(1.4, velocity * 0.0025))
+        const scale = 1 + Math.min(0.018, Math.abs(velocity) * 0.00008)
+        warp.style.transform = `perspective(1100px) rotateX(${tiltX}deg) skewY(${skewY}deg) scale(${scale})`
       }
 
       const now = performance.now()

@@ -84,7 +84,7 @@ export default function LandingNavbar({ visible }: LandingNavbarProps) {
       className={`landing-header${visible ? ' landing-header--visible' : ''}`}
     >
       <a className="landing-header__brand" href="/" aria-label="Aerohorse Technologies home">
-        <img className="landing-header__logo" src="/navbar_logo.png" alt="" />
+        <img className="landing-header__logo" src="/navbar_logo.png" alt="" loading="lazy" decoding="async" />
       </a>
 
       <nav className="landing-navbar" aria-label="Primary">
