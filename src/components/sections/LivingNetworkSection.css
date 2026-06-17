@@ -82,7 +82,7 @@
   z-index: 10;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-end;
   justify-content: flex-end;
   gap: 1rem;
   padding: clamp(4rem, 10vh, 6rem) clamp(1.25rem, 5vw, 3rem) clamp(3rem, 8vh, 5rem);
@@ -97,7 +97,7 @@
   letter-spacing: 0.32em;
   text-transform: uppercase;
   color: rgba(56, 189, 248, 0.8);
-  text-align: center;
+  text-align: right;
 }
 
 .living-network__map-stage {
@@ -160,7 +160,7 @@
   font-size: clamp(0.7rem, 1.5vw, 0.9rem);
   letter-spacing: 0.15em;
   line-height: 1.85;
-  text-align: center;
+  text-align: right;
   color: rgba(255, 255, 255, 0.7);
   text-transform: uppercase;
   text-shadow: 0 0 20px rgba(56, 189, 248, 0.3);

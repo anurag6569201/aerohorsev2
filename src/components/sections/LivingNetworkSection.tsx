@@ -56,7 +56,7 @@ export default function LivingNetworkSection({ enabled = true }: LivingNetworkSe
       gsap.set(worldEl, {
         opacity: 1,
         scale: 1,
-        transformOrigin: '70% 44%',   // pinpoint India on the world map
+        transformOrigin: '70% 49%',   // pinpoint India on the world map
         filter: 'blur(0px)',
       })
       // IndiaMap starts invisible, slightly scaled down, centered

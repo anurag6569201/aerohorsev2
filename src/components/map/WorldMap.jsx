@@ -11,7 +11,7 @@ import {
 import worldMesh from "./world-countries.topo.json";
 
 const PROJECTION_CONFIG = {
-  scale: 150,
+  scale: 200,
   center: [0, 20],
 };
 
@@ -91,47 +91,51 @@ function WorldMap() {
   const [hoveredCountry, setHoveredCountry] = useState(null);
 
   return (
-    <div style={{ width: "100%", height: "100%" }} className="world-map-container">
+    <div style={{ width: "100vw", height: "100%" }} className="world-map-container">
       <ComposableMap
         projection="geoMercator"
         projectionConfig={PROJECTION_CONFIG}
         width={1440}
         height={810}
         style={{ width: "100%", height: "100%", outline: "none", overflow: "visible" }}
+        preserveAspectRatio="xMidYMid slice"
       >
         <ZoomableGroup zoom={1} minZoom={1} maxZoom={1}>
           {/* Country borders */}
           <Geographies geography={worldMesh}>
             {({ geographies }) => (
               <g className="living-network__world-mesh">
-                {geographies.map((geo) => (
-                  <Geography
-                    key={geo.rsmKey}
-                    geography={geo}
-                    onMouseEnter={() => setHoveredCountry(geo.properties.id)}
-                    onMouseLeave={() => setHoveredCountry(null)}
-                    style={{
-                      default: {
-                        fill: "#030712",
-                        stroke: "rgba(56, 189, 248, 0.55)",
-                        strokeWidth: 0.6,
-                        strokeDasharray: "2 4",
-                        outline: "none",
-                      },
-                      hover: {
-                        fill: "#0d1526",
-                        stroke: "rgba(56, 189, 248, 0.85)",
-                        strokeWidth: 0.8,
-                        strokeDasharray: "2 4",
-                        outline: "none",
-                      },
-                      pressed: {
-                        fill: "#222",
-                        outline: "none",
-                      },
-                    }}
-                  />
-                ))}
+                {geographies.map((geo) => {
+                  const isHovered = hoveredCountry === geo.properties.id || (geo.id && hoveredCountry === geo.id) || (geo.properties?.name && hoveredCountry === geo.properties.name);
+                  return (
+                    <Geography
+                      key={geo.rsmKey}
+                      geography={geo}
+                      onMouseEnter={() => setHoveredCountry(geo.properties.id || geo.id || geo.properties?.name)}
+                      onMouseLeave={() => setHoveredCountry(null)}
+                      style={{
+                        default: {
+                          fill: isHovered ? "#0d1526" : "#030712",
+                          stroke: isHovered ? "rgba(56, 189, 248, 0.85)" : "rgba(56, 189, 248, 0.55)",
+                          strokeWidth: isHovered ? 0.8 : 0.6,
+                          strokeDasharray: "2 4",
+                          outline: "none",
+                        },
+                        hover: {
+                          fill: "#0d1526",
+                          stroke: "rgba(56, 189, 248, 0.85)",
+                          strokeWidth: 0.8,
+                          strokeDasharray: "2 4",
+                          outline: "none",
+                        },
+                        pressed: {
+                          fill: "#222",
+                          outline: "none",
+                        },
+                      }}
+                    />
+                  );
+                })}
               </g>
             )}
           </Geographies>

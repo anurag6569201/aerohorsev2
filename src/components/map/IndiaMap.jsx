@@ -25,37 +25,39 @@ const IndiaMap = forwardRef(({
   const [hoveredState, setHoveredState] = useState(null);
 
   return (
-    <div ref={ref} style={{ width: "100%", height: "100%" }} className="india-map-container">
+    <div ref={ref} style={{ width: "100vw", height: "100%" }} className="india-map-container">
       <ComposableMap
         projection="geoMercator"
         projectionConfig={PROJECTION_CONFIG}
         width={720}
         height={780}
         style={{ width: "100%", height: "100%", outline: "none", overflow: "visible" }}
+        preserveAspectRatio="xMidYMid meet"
       >
         {/* --- State / UT boundaries --- */}
         <Geographies geography={indiaMesh}>
           {({ geographies }) =>
             geographies.map((geo) => {
+              const isHovered = hoveredState === geo.properties.id || (geo.id && hoveredState === geo.id) || (geo.properties?.name && hoveredState === geo.properties.name);
               return (
                 <Geography
                   key={geo.rsmKey}
                   geography={geo}
-                  onMouseEnter={() => setHoveredState(geo.properties.id)}
+                  onMouseEnter={() => setHoveredState(geo.properties.id || geo.id || geo.properties?.name)}
                   onMouseLeave={() => setHoveredState(null)}
                   onClick={() => onStateClick?.(geo.properties)}
                   style={{
                     default: {
-                      fill: "#030712",
-                      stroke: "rgba(56, 189, 248, 0.6)", // brighter blue glowing boundary
-                      strokeWidth: 1,
+                      fill: isHovered ? "#0d1526" : "#030712",
+                      stroke: isHovered ? "rgba(56, 189, 248, 0.85)" : "rgba(56, 189, 248, 0.6)", // brighter blue glowing boundary
+                      strokeWidth: isHovered ? 1.5 : 1,
                       strokeDasharray: "2 4", // dots mesh network effect
                       outline: "none",
                     },
                     hover: {
-                      fill: "#111",
-                      stroke: "rgba(56, 189, 248, 0.8)",
-                      strokeWidth: 1,
+                      fill: "#0d1526",
+                      stroke: "rgba(56, 189, 248, 0.85)",
+                      strokeWidth: 1.5,
                       strokeDasharray: "2 3",
                       outline: "none",
                     },
