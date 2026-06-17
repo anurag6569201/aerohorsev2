@@ -1,15 +1,16 @@
 import { useEffect, useRef } from 'react'
-import { gsap } from '../lib/gsap'
-import './HeroTypography.css'
-import './InfraSection.css'
+import { SECTIONS } from '../../content/sections'
+import { gsap } from '../../lib/gsap'
+import '../HeroTypography.css'
+import './InfraAwakensSection.css'
 
 const SCROLL_DISTANCE = () => Math.round(window.innerHeight * 1.05)
 
-type InfraSectionProps = {
+type InfraAwakensSectionProps = {
   enabled?: boolean
 }
 
-export default function InfraSection({ enabled = true }: InfraSectionProps) {
+export default function InfraAwakensSection({ enabled = true }: InfraAwakensSectionProps) {
   const trackRef = useRef<HTMLElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
   const imageRef = useRef<HTMLImageElement>(null)
@@ -176,7 +177,13 @@ export default function InfraSection({ enabled = true }: InfraSectionProps) {
   }, [enabled])
 
   return (
-    <section ref={trackRef} className="infra-section" aria-label="Infrastructure vision">
+    <section
+      ref={trackRef}
+      id={SECTIONS.infraAwakens.id}
+      className="infra-section"
+      aria-label="Infrastructure vision"
+      data-section={SECTIONS.infraAwakens.number}
+    >
       <div ref={stickyRef} className="infra-section__sticky">
         <div className="infra-section__media" aria-hidden="true">
           <img ref={imageRef} className="infra-section__image" src="/infra.png" alt="" />

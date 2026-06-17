@@ -1,0 +1,129 @@
+.section-shell {
+  position: relative;
+  width: 100%;
+  background: #000000;
+  overflow: hidden;
+}
+
+.section-shell--full {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.section-shell__gradient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.section-shell--default .section-shell__gradient {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 20%, rgba(168, 85, 247, 0.12) 0%, transparent 55%),
+    linear-gradient(to bottom, #050505 0%, #000000 45%, #030303 100%);
+}
+
+.section-shell--dark .section-shell__gradient {
+  background:
+    radial-gradient(ellipse 70% 50% at 30% 60%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+    linear-gradient(160deg, #000000 0%, #0a0a0f 50%, #000000 100%);
+}
+
+.section-shell--purple .section-shell__gradient {
+  background:
+    radial-gradient(ellipse 90% 70% at 70% 40%, rgba(168, 85, 247, 0.15) 0%, transparent 55%),
+    linear-gradient(to bottom, #000000 0%, #0d0018 50%, #000000 100%);
+}
+
+.section-shell--blue .section-shell__gradient {
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 80%, rgba(56, 189, 248, 0.1) 0%, transparent 50%),
+    linear-gradient(to top, #000000 0%, #001018 45%, #000000 100%);
+}
+
+.section-shell__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: inherit;
+  padding: clamp(4rem, 12vh, 8rem) clamp(1.25rem, 5vw, 3rem);
+  text-align: center;
+}
+
+.section-shell__eyebrow {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(168, 85, 247, 0.75);
+}
+
+.section-shell__headline {
+  margin: 0;
+  max-width: min(92vw, 56rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 5vw, 3.25rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 0 40px rgba(168, 85, 247, 0.12);
+}
+
+.section-shell__caption {
+  margin: 1.25rem 0 0;
+  max-width: min(88vw, 40rem);
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.section-shell__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(92vw, 56rem);
+  min-height: clamp(12rem, 28vh, 20rem);
+  margin-top: 2.5rem;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.02);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.section-shell__panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 1rem;
+  width: min(92vw, 64rem);
+  margin-top: 2.5rem;
+}
+
+.section-shell__panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 7rem;
+  padding: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.75rem;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}

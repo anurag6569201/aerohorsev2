@@ -1,6 +1,20 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Canvas } from '@react-three/fiber'
 import type { Group, Mesh } from 'three'
+import { SECTIONS } from '../content/sections'
+import { useScrollExperience } from '../hooks/useScrollExperience'
+import type { DroneViewId } from '../lib/computeDroneCameraViews'
+import type { DroneCalloutOverlay } from '../lib/droneCalloutLayout'
+import ScrollEngineProvider from '../scroll/ScrollEngineProvider'
+import ExperienceOverlays from './overlays/ExperienceOverlays'
+import SectionNavRail from './overlays/SectionNavRail'
+import CommandLayerSection from './sections/CommandLayerSection'
+import HardwareEcosystemSection from './sections/HardwareEcosystemSection'
+import IndustriesSection from './sections/IndustriesSection'
+import InfraAwakensSection from './sections/InfraAwakensSection'
+import LivingNetworkSection from './sections/LivingNetworkSection'
+import OneEcosystemSection from './sections/OneEcosystemSection'
+import VisionSection from './sections/VisionSection'
 import DroneScene from './DroneScene'
 import DroneCameraController, {
   type LandingAutoplayDirection,
@@ -12,16 +26,21 @@ import DroneViewPicker from './DroneViewPicker'
 import HeroTypography from './HeroTypography'
 import LandingNavbar from './LandingNavbar'
 import Loader from './Loader'
-import { useScrollExperience } from '../hooks/useScrollExperience'
-import type { DroneViewId } from '../lib/computeDroneCameraViews'
-import type { DroneCalloutOverlay } from '../lib/droneCalloutLayout'
-import InfraSection from './InfraSection'
+import SiteFooter from './SiteFooter'
 import './LandingPage.css'
 
 const SCROLL_PIXELS_PER_SECOND = 1300
 const VIDEO_PLAYBACK_RATE = 1.5
 
 export default function LandingPage() {
+  return (
+    <ScrollEngineProvider>
+      <LandingPageContent />
+    </ScrollEngineProvider>
+  )
+}
+
+function LandingPageContent() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const scrollTrackRef = useRef<HTMLElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
@@ -125,6 +144,7 @@ export default function LandingPage() {
 
   const showLandingNavbar = activeView === 'front' && landingAutoplay !== 'reverse'
   const showSelectionCallout = showLandingNavbar && selectedMesh !== null
+  const showSectionNav = isLoaded && (showLandingNavbar || landingProgress > 0)
   const earthProgress = landingAutoplay
     ? landingProgress
     : activeView === 'front'
@@ -149,7 +169,9 @@ export default function LandingPage() {
       <div className={`page ${isLoaded ? 'page--ready' : 'page--loading'}`}>
         <section
           ref={scrollTrackRef}
+          id={SECTIONS.hero.id}
           className="lens-experience-track"
+          data-section={SECTIONS.hero.number}
           style={{ height: `calc(100svh + ${scrollDistance + landingScrollDistance}px)` }}
         >
           <div ref={stickyRef} className="lens-experience">
@@ -215,7 +237,17 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <InfraSection enabled={isLoaded} />
+        <InfraAwakensSection enabled={isLoaded} />
+        <LivingNetworkSection enabled={isLoaded} />
+        <CommandLayerSection enabled={isLoaded} />
+        <HardwareEcosystemSection enabled={isLoaded} />
+        <OneEcosystemSection enabled={isLoaded} />
+        <IndustriesSection enabled={isLoaded} />
+        <VisionSection enabled={isLoaded} />
+        <SiteFooter />
+
+        <SectionNavRail visible={showSectionNav} />
+        <ExperienceOverlays enabled={isLoaded} />
       </div>
     </>
   )

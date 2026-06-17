@@ -1,0 +1,96 @@
+import { useEffect, useRef, type CSSProperties } from 'react'
+import { SECTIONS } from '../../content/sections'
+import { gsap } from '../../lib/gsap'
+import '../HeroTypography.css'
+import './OneEcosystemSection.css'
+
+const ROOFTOP_IMAGE_SRC = '/sections/one-ecosystem-rooftop.png'
+
+const ONE_ECOSYSTEM_SUBLINE =
+  'Drones, pods, docks, and command — unified into a single autonomous operating layer.'
+
+type OneEcosystemSectionProps = {
+  enabled?: boolean
+}
+
+export default function OneEcosystemSection({ enabled = true }: OneEcosystemSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null)
+  const mediaRef = useRef<HTMLDivElement>(null)
+  const copyRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!enabled) return
+
+    const section = sectionRef.current
+    const media = mediaRef.current
+    const copy = copyRef.current
+    if (!section || !media || !copy) return
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const cleanupFns: Array<() => void> = []
+
+    if (prefersReducedMotion) {
+      gsap.set(media, { yPercent: 0 })
+      gsap.set(copy, { opacity: 1, x: 0 })
+    } else {
+      gsap.set(media, { yPercent: 8 })
+      gsap.set(copy, { opacity: 0.85, x: 0 })
+
+      const tween = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 1,
+          invalidateOnRefresh: true,
+        },
+      })
+
+      tween
+        .to(media, { yPercent: -10, ease: 'none', duration: 1 }, 0)
+        .to(copy, { opacity: 1, x: 12, ease: 'none', duration: 1 }, 0)
+
+      cleanupFns.push(() => {
+        tween.scrollTrigger?.kill()
+        tween.kill()
+      })
+    }
+
+    return () => {
+      cleanupFns.forEach((fn) => fn())
+    }
+  }, [enabled])
+
+  return (
+    <section
+      ref={sectionRef}
+      id={SECTIONS.oneEcosystem.id}
+      className="one-ecosystem"
+      aria-label={SECTIONS.oneEcosystem.shortLabel}
+      data-section={SECTIONS.oneEcosystem.number}
+    >
+      <div className="one-ecosystem__media" aria-hidden="true">
+        <div
+          ref={mediaRef}
+          className="one-ecosystem__image one-ecosystem__image--fallback"
+          style={{ '--section-bg-image': `url(${ROOFTOP_IMAGE_SRC})` } as CSSProperties}
+        />
+      </div>
+
+      <div className="one-ecosystem__vignette" aria-hidden="true" />
+
+      <div className="one-ecosystem__stage">
+        <div ref={copyRef} className="one-ecosystem__copy">
+          <p className="hero-typography__line hero-typography__line--headline one-ecosystem__headline">
+            <span className="hero-typography__word hero-typography__word--solid">
+              One Ecosystem.
+              <br />
+              Multiple Missions.
+            </span>
+          </p>
+          <p className="one-ecosystem__subline">{ONE_ECOSYSTEM_SUBLINE}</p>
+        </div>
+      </div>
+    </section>
+  )
+}

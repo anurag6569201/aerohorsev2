@@ -1,0 +1,91 @@
+.one-ecosystem {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #000000;
+}
+
+.one-ecosystem__media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.one-ecosystem__image {
+  width: 100%;
+  height: 115%;
+  background-position: center 35%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  will-change: transform;
+}
+
+.one-ecosystem__image--fallback {
+  background-color: #08000f;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 65% 30%, rgba(168, 85, 247, 0.18) 0%, transparent 55%),
+    linear-gradient(145deg, #12001f 0%, #000000 55%, #050008 100%),
+    var(--section-bg-image, none);
+  background-blend-mode: normal, normal, luminosity;
+}
+
+.one-ecosystem__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.35) 42%, transparent 72%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, transparent 40%, rgba(0, 0, 0, 0.55) 100%);
+  pointer-events: none;
+}
+
+.one-ecosystem__stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-height: inherit;
+  padding: clamp(4rem, 12vh, 7rem) clamp(1.25rem, 6vw, 4rem);
+}
+
+.one-ecosystem__copy {
+  width: min(92vw, 36rem);
+  text-align: left;
+  will-change: transform, opacity;
+}
+
+.one-ecosystem__copy .hero-typography__line {
+  text-align: left;
+  white-space: normal;
+}
+
+.one-ecosystem__copy .hero-typography__line--headline {
+  font-size: clamp(1.75rem, 6vw, 4rem);
+  letter-spacing: 0.06em;
+  line-height: 0.95;
+  text-shadow: 0 0 36px rgba(168, 85, 247, 0.14);
+}
+
+.one-ecosystem__subline {
+  margin: 1.25rem 0 0;
+  max-width: 28rem;
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 2.2vw, 1.1rem);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+@media (max-width: 700px) {
+  .one-ecosystem__stage {
+    align-items: flex-end;
+    padding-bottom: clamp(3rem, 10vh, 5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .one-ecosystem__image,
+  .one-ecosystem__copy {
+    will-change: auto;
+  }
+}

@@ -1,0 +1,131 @@
+.experience-overlays {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.experience-overlays__warp {
+  position: absolute;
+  inset: -2%;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.experience-overlays__scanlines {
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.14) 0,
+    rgba(255, 255, 255, 0.14) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: soft-light;
+}
+
+.experience-overlays__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 88% 78% at 50% 45%, transparent 42%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.28) 0%, transparent 22%, rgba(0, 0, 0, 0.32) 100%);
+}
+
+.experience-overlays__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  background-size: 180px 180px;
+}
+
+.experience-overlays__hud {
+  position: absolute;
+  inset: 0;
+}
+
+.experience-overlays__hud-corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.experience-overlays__hud-corner--tl {
+  top: clamp(4.5rem, 10vh, 6rem);
+  left: clamp(1rem, 3vw, 2rem);
+}
+
+.experience-overlays__hud-corner--tr {
+  top: clamp(4.5rem, 10vh, 6rem);
+  right: clamp(3.5rem, 8vw, 5rem);
+  align-items: flex-end;
+}
+
+.experience-overlays__hud-corner--bl {
+  bottom: clamp(1.5rem, 4vh, 2.5rem);
+  left: clamp(1rem, 3vw, 2rem);
+}
+
+.experience-overlays__hud-corner--br {
+  bottom: clamp(1.5rem, 4vh, 2.5rem);
+  right: clamp(1rem, 3vw, 2rem);
+  align-items: flex-end;
+}
+
+.experience-overlays__hud-label {
+  color: rgba(168, 85, 247, 0.55);
+}
+
+.experience-overlays__hud-value {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.experience-overlays__hud-meta {
+  margin-top: 0.15rem;
+  font-size: 0.5rem;
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.experience-overlays--reduced .experience-overlays__warp {
+  transform: none !important;
+  will-change: auto;
+}
+
+.experience-overlays--reduced .experience-overlays__scanlines {
+  opacity: 0.02;
+}
+
+.experience-overlays--reduced .experience-overlays__grain {
+  opacity: 0.025;
+}
+
+@media (max-width: 768px) {
+  .experience-overlays__hud {
+    display: none;
+  }
+
+  .experience-overlays__warp {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-overlays__warp {
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .experience-overlays__hud {
+    display: none;
+  }
+}

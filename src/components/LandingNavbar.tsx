@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { SECTIONS } from '../content/sections'
+import { useScrollEngine } from '../hooks/useScrollEngine'
 import './LandingNavbar.css'
 
 const NAV_ITEMS = [
-  { label: 'Ecosystem', href: '#ecosystem' },
-  { label: 'Skypod', href: '#skypod' },
-  { label: 'Command Layer', href: '#command-layer' },
-  { label: 'Industries', href: '#industries' },
-  { label: 'Company', href: '#company' },
-  { label: 'Careers', href: '#careers' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Ecosystem', href: SECTIONS.oneEcosystem.href },
+  { label: 'Skypod', href: SECTIONS.hardwareEcosystem.href },
+  { label: 'Command Layer', href: SECTIONS.commandLayer.href },
+  { label: 'Industries', href: SECTIONS.industries.href },
+  { label: 'Company', href: SECTIONS.vision.href },
+  { label: 'Careers', href: SECTIONS.footer.href },
+  { label: 'Contact', href: SECTIONS.contact.href },
 ] as const
 
 type IndicatorState = {
@@ -22,6 +24,7 @@ type LandingNavbarProps = {
 }
 
 export default function LandingNavbar({ visible }: LandingNavbarProps) {
+  const { scrollTo } = useScrollEngine()
   const listRef = useRef<HTMLUListElement>(null)
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([])
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
@@ -73,11 +76,7 @@ export default function LandingNavbar({ visible }: LandingNavbarProps) {
     event.preventDefault()
     setActiveIndex(index)
     window.history.replaceState(null, '', href)
-
-    const target = document.querySelector(href)
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
+    scrollTo(href, { offset: 0 })
   }
 
   return (

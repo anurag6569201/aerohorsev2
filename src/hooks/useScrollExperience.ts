@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import Lenis from 'lenis'
 import { gsap, ScrollTrigger } from '../lib/gsap'
+import { useScrollEngine } from './useScrollEngine'
 
 export const LANDING_AUTOPLAY_DURATION = 6.5
 
@@ -29,9 +29,9 @@ export function useScrollExperience({
   onLandingReverseStart,
   scrollControlRef,
 }: UseScrollExperienceOptions) {
+  const { lenis, isReady, start, stop, scrollTo } = useScrollEngine()
   const onVideoScrollCompleteRef = useRef(onVideoScrollComplete)
   const onLandingReverseStartRef = useRef(onLandingReverseStart)
-  const lenisRef = useRef<Lenis | null>(null)
   const isScrollLockedRef = useRef(isScrollLocked)
 
   useEffect(() => {
@@ -41,21 +41,19 @@ export function useScrollExperience({
 
   useEffect(() => {
     isScrollLockedRef.current = isScrollLocked
-
-    const lenis = lenisRef.current
     if (!lenis) return
 
     if (isScrollLocked) {
-      lenis.stop()
+      stop()
       return
     }
 
     isScrollLockedRef.current = false
-    lenis.start()
-  }, [isScrollLocked])
+    start()
+  }, [isScrollLocked, lenis, start, stop])
 
   useEffect(() => {
-    if (!enabled || scrollDistance <= 0) return
+    if (!enabled || !isReady || !lenis || scrollDistance <= 0) return
 
     const video = videoRef.current
     const track = trackRef.current
@@ -65,51 +63,21 @@ export function useScrollExperience({
     video.pause()
     video.currentTime = 0
 
-    const lenis = new Lenis({
-      lerp: 0.08,
-      duration: 1.35,
-      smoothWheel: true,
-      wheelMultiplier: 0.85,
-      touchMultiplier: 1.05,
-    })
-
-    lenisRef.current = lenis
-
     const landingEndScroll = scrollDistance + landingScrollDistance
 
     const unlockScroll = () => {
       isScrollLockedRef.current = false
-      lenis.start()
+      start()
     }
 
     const snapToLandingEnd = () => {
-      lenis.scrollTo(landingEndScroll, { immediate: true })
+      scrollTo(landingEndScroll, { immediate: true })
       ScrollTrigger.update()
     }
 
     if (scrollControlRef) {
       scrollControlRef.current = { unlockScroll, snapToLandingEnd }
     }
-
-    lenis.on('scroll', ScrollTrigger.update)
-
-    ScrollTrigger.scrollerProxy(document.documentElement, {
-      scrollTop(value) {
-        if (arguments.length && typeof value === 'number') {
-          lenis.scrollTo(value, { immediate: true })
-        }
-        return lenis.scroll
-      },
-      getBoundingClientRect() {
-        return {
-          top: 0,
-          left: 0,
-          width: window.innerWidth,
-          height: window.innerHeight,
-        }
-      },
-      pinType: document.documentElement.style.transform ? 'transform' : 'fixed',
-    })
 
     const playback = { time: 0 }
 
@@ -120,9 +88,9 @@ export function useScrollExperience({
       if (isScrollLockedRef.current) return
 
       isScrollLockedRef.current = true
-      lenis.stop()
+      stop()
 
-      lenis.scrollTo(scrollDistance, {
+      scrollTo(scrollDistance, {
         duration: LANDING_AUTOPLAY_DURATION,
         easing: landingEase,
       })
@@ -134,9 +102,9 @@ export function useScrollExperience({
       if (isScrollLockedRef.current) return
 
       isScrollLockedRef.current = true
-      lenis.stop()
+      stop()
 
-      lenis.scrollTo(scrollDistance + landingScrollDistance, {
+      scrollTo(scrollDistance + landingScrollDistance, {
         duration: LANDING_AUTOPLAY_DURATION,
         easing: landingEase,
       })
@@ -144,7 +112,7 @@ export function useScrollExperience({
       onVideoScrollCompleteRef.current?.()
     }
 
-    ScrollTrigger.create({
+    const pinTrigger = ScrollTrigger.create({
       trigger: track,
       start: 'top top',
       end: 'bottom bottom',
@@ -178,34 +146,30 @@ export function useScrollExperience({
       },
     })
 
-    const onTick = (time: number) => {
-      lenis.raf(time * 1000)
-    }
-
-    gsap.ticker.add(onTick)
-    gsap.ticker.lagSmoothing(0)
-
     const refresh = () => ScrollTrigger.refresh()
     refresh()
     requestAnimationFrame(refresh)
-
-    window.addEventListener('resize', refresh)
 
     return () => {
       if (scrollControlRef) {
         scrollControlRef.current = null
       }
-      window.removeEventListener('resize', refresh)
-      gsap.ticker.remove(onTick)
       videoTween.scrollTrigger?.kill()
       videoTween.kill()
-      ScrollTrigger.getAll().forEach((st) => {
-        if (st.trigger === track) st.kill()
-      })
-      lenis.destroy()
-      lenisRef.current = null
-      ScrollTrigger.clearScrollMemory()
-      ScrollTrigger.refresh()
+      pinTrigger.kill()
     }
-  }, [enabled, landingScrollDistance, scrollControlRef, scrollDistance, videoRef, trackRef, stickyRef])
+  }, [
+    enabled,
+    isReady,
+    landingScrollDistance,
+    lenis,
+    scrollControlRef,
+    scrollDistance,
+    scrollTo,
+    start,
+    stop,
+    videoRef,
+    trackRef,
+    stickyRef,
+  ])
 }
