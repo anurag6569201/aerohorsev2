@@ -1,20 +1,44 @@
 .living-network {
   position: relative;
   width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
   background: #000000;
 }
 
 .living-network__sticky {
   position: relative;
-  width: 100%;
+  width: 100vw;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
 }
 
 .living-network__media {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.living-network__map-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity, filter;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.living-network__map-layer .india-map-container,
+.living-network__map-layer .world-map-container {
+  width: 100%;
+  height: 100%;
 }
 
 .living-network__map {
@@ -28,8 +52,8 @@
 .living-network__map--fallback {
   background-color: #030308;
   background-image:
-    radial-gradient(ellipse 55% 70% at 50% 48%, rgba(168, 85, 247, 0.14) 0%, transparent 62%),
-    linear-gradient(165deg, #0a0014 0%, #000000 45%, #020208 100%),
+    radial-gradient(ellipse 55% 70% at 50% 48%, rgba(56, 189, 248, 0.14) 0%, transparent 62%),
+    linear-gradient(165deg, #020617 0%, #000000 45%, #020208 100%),
     var(--section-bg-image, none);
   background-blend-mode: normal, normal, luminosity;
 }
@@ -53,14 +77,16 @@
 }
 
 .living-network__stage {
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  min-height: inherit;
+  justify-content: flex-end;
+  gap: 1rem;
   padding: clamp(4rem, 10vh, 6rem) clamp(1.25rem, 5vw, 3rem) clamp(3rem, 8vh, 5rem);
+  pointer-events: none;
 }
 
 .living-network__eyebrow {
@@ -70,7 +96,7 @@
   font-weight: 700;
   letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: rgba(168, 85, 247, 0.8);
+  color: rgba(56, 189, 248, 0.8);
   text-align: center;
 }
 
@@ -92,10 +118,10 @@
 
 .living-network__mesh-line {
   fill: none;
-  stroke: rgba(168, 85, 247, 0.55);
+  stroke: rgba(56, 189, 248, 0.55);
   stroke-width: 0.35;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.35));
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.35));
   will-change: stroke-dashoffset, opacity;
 }
 
@@ -105,86 +131,49 @@
 }
 
 .living-network__hotspot {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.55rem;
   will-change: transform, opacity;
   cursor: default;
 }
 
-.living-network__hotspot-shield {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 0;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-left: -1.375rem;
-  background: radial-gradient(circle at 50% 35%, rgba(168, 85, 247, 0.35) 0%, rgba(168, 85, 247, 0.08) 70%);
-  transform: translateY(-50%);
-  pointer-events: none;
-  will-change: clip-path, transform, opacity;
+.living-network__hotspot-hex {
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.4));
 }
 
-.living-network__hotspot-pulse {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  border: 1px solid rgba(168, 85, 247, 0.45);
-  transform: translate(-50%, -50%);
-  animation: living-network-pulse 2.8s ease-out infinite;
+.living-network__hotspot-hex-outer {
+  transform-origin: center center;
+  animation: living-network-map-pulse 3.5s ease-out infinite;
 }
 
 .living-network__hotspot-core {
-  position: relative;
-  z-index: 1;
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: #a855f7;
-  box-shadow:
-    0 0 10px rgba(168, 85, 247, 1),
-    0 0 22px rgba(168, 85, 247, 0.55);
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.8));
 }
 
 .living-network__hotspot-label {
-  position: relative;
-  z-index: 1;
-  margin-top: 0.85rem;
-  font-family: var(--font-display);
-  font-size: clamp(0.58rem, 1.5vw, 0.68rem);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-align: center;
-  white-space: nowrap;
-  color: rgba(255, 255, 255, 0.88);
-  text-shadow: 0 0 18px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
 }
 
 .living-network__caption {
   margin: 0;
   max-width: min(88vw, 40rem);
-  font-family: var(--font-body);
-  font-size: clamp(0.9rem, 2vw, 1.1rem);
-  line-height: 1.65;
+  font-family: var(--font-display);
+  font-size: clamp(0.7rem, 1.5vw, 0.9rem);
+  letter-spacing: 0.15em;
+  line-height: 1.85;
   text-align: center;
-  color: rgba(255, 255, 255, 0.58);
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: uppercase;
+  text-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
 }
 
-@keyframes living-network-pulse {
+@keyframes living-network-map-pulse {
   0% {
-    transform: translate(-50%, -50%) scale(0.35);
-    opacity: 0.9;
+    transform: scale(0.8);
+    opacity: 1;
   }
 
   100% {
-    transform: translate(-50%, -50%) scale(1.35);
+    transform: scale(1.4);
     opacity: 0;
   }
 }

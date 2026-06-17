@@ -1,77 +1,18 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { CLIP_SHAPES } from '../../content/clipShapes'
+import { useEffect, useRef } from 'react'
 import { SECTIONS } from '../../content/sections'
 import {
   LIVING_NETWORK_CAPTION,
   LIVING_NETWORK_CONNECTIONS,
   LIVING_NETWORK_HOTSPOTS,
-  LIVING_NETWORK_MAP_SRC,
-  type LivingNetworkHotspot,
 } from '../../content/hotspots'
-import { useClipPathMorph } from '../../hooks/useClipPathMorph'
 import { gsap } from '../../lib/gsap'
 import '../HeroTypography.css'
 import './LivingNetworkSection.css'
+import WorldMap from '../map/WorldMap.jsx'
+import IndiaMap from '../map/IndiaMap.jsx'
 
-const SCROLL_DISTANCE = () => Math.round(window.innerHeight * 1.15)
-const MOBILE_BREAKPOINT = 768
-
-type LivingNetworkHotspotNodeProps = {
-  hotspot: LivingNetworkHotspot
-  simplified: boolean
-}
-
-function LivingNetworkHotspotNode({ hotspot, simplified }: LivingNetworkHotspotNodeProps) {
-  const hotspotRef = useRef<HTMLDivElement>(null)
-  const shieldRef = useRef<HTMLDivElement>(null)
-  const { morphTo, morphFrom, kill } = useClipPathMorph(shieldRef, {
-    fromPath: CLIP_SHAPES.hotspotIdle,
-    toPath: CLIP_SHAPES.hotspotExpanded,
-    duration: 0.4,
-    simplified,
-  })
-
-  useEffect(() => {
-    const hotspotEl = hotspotRef.current
-    if (!hotspotEl) return
-
-    const onEnter = () => {
-      morphTo()
-      if (simplified) {
-        gsap.to(hotspotEl, { scale: 1.08, duration: 0.3, ease: 'power2.out', overwrite: 'auto' })
-      }
-    }
-
-    const onLeave = () => {
-      morphFrom()
-      if (simplified) {
-        gsap.to(hotspotEl, { scale: 1, duration: 0.3, ease: 'power2.out', overwrite: 'auto' })
-      }
-    }
-
-    hotspotEl.addEventListener('mouseenter', onEnter)
-    hotspotEl.addEventListener('mouseleave', onLeave)
-
-    return () => {
-      hotspotEl.removeEventListener('mouseenter', onEnter)
-      hotspotEl.removeEventListener('mouseleave', onLeave)
-      kill()
-    }
-  }, [kill, morphFrom, morphTo, simplified])
-
-  return (
-    <div
-      ref={hotspotRef}
-      className="living-network__hotspot"
-      style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%` }}
-    >
-      <div ref={shieldRef} className="living-network__hotspot-shield" aria-hidden="true" />
-      <span className="living-network__hotspot-pulse" />
-      <span className="living-network__hotspot-core" />
-      <span className="living-network__hotspot-label">{hotspot.label}</span>
-    </div>
-  )
-}
+// Extend scroll distance to give more room for the 3-phase animation
+const SCROLL_DISTANCE = () => Math.round(window.innerHeight * 1.8)
 
 type LivingNetworkSectionProps = {
   enabled?: boolean
@@ -80,54 +21,17 @@ type LivingNetworkSectionProps = {
 export default function LivingNetworkSection({ enabled = true }: LivingNetworkSectionProps) {
   const trackRef = useRef<HTMLElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
-  const meshRef = useRef<SVGSVGElement>(null)
-  const hotspotsRef = useRef<HTMLDivElement>(null)
-  const [simplified, setSimplified] = useState(false)
-
-  const hotspotMap = useMemo(
-    () => new Map(LIVING_NETWORK_HOTSPOTS.map((hotspot) => [hotspot.id, hotspot])),
-    [],
-  )
-
-  const meshPaths = useMemo(
-    () =>
-      LIVING_NETWORK_CONNECTIONS.map((connection) => {
-        const from = hotspotMap.get(connection.from)
-        const to = hotspotMap.get(connection.to)
-        if (!from || !to) return null
-
-        return {
-          id: connection.id,
-          d: `M ${from.x} ${from.y} L ${to.x} ${to.y}`,
-        }
-      }).filter(Boolean) as Array<{ id: string; d: string }>,
-    [hotspotMap],
-  )
-
-  useEffect(() => {
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const touchQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px), (pointer: coarse)`)
-
-    const update = () => setSimplified(motionQuery.matches || touchQuery.matches)
-    update()
-
-    motionQuery.addEventListener('change', update)
-    touchQuery.addEventListener('change', update)
-
-    return () => {
-      motionQuery.removeEventListener('change', update)
-      touchQuery.removeEventListener('change', update)
-    }
-  }, [])
+  const worldRef = useRef<HTMLDivElement>(null)
+  const indiaRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!enabled) return
 
     const track = trackRef.current
     const sticky = stickyRef.current
-    const mesh = meshRef.current
-    const hotspots = hotspotsRef.current
-    if (!track || !sticky || !mesh || !hotspots) return
+    const worldEl = worldRef.current
+    const indiaEl = indiaRef.current
+    if (!track || !sticky || !worldEl || !indiaEl) return
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const getScrollDistance = () => SCROLL_DISTANCE()
@@ -135,61 +39,105 @@ export default function LivingNetworkSection({ enabled = true }: LivingNetworkSe
     const setTrackHeight = () => {
       track.style.height = prefersReducedMotion ? 'auto' : `calc(100svh + ${getScrollDistance()}px)`
     }
-
     setTrackHeight()
 
-    const lineElements = mesh.querySelectorAll<SVGPathElement>('.living-network__mesh-line')
-    const hotspotElements = hotspots.querySelectorAll<HTMLElement>('.living-network__hotspot')
+    const lineElements = indiaEl.querySelectorAll<SVGPathElement>('.living-network__mesh-line')
+    const hotspotElements = indiaEl.querySelectorAll<SVGGElement>('.living-network__hotspot-group')
     const cleanupFns: Array<() => void> = []
 
     if (prefersReducedMotion) {
+      gsap.set(worldEl, { opacity: 0 })
+      gsap.set(indiaEl, { opacity: 1 })
       gsap.set(lineElements, { strokeDashoffset: 0, opacity: 0.75 })
-      gsap.set(hotspotElements, { opacity: 1, y: 0, scale: 1, xPercent: -50, yPercent: -50 })
+      gsap.set(hotspotElements, { opacity: 1, scale: 1 })
     } else {
-      lineElements.forEach((line) => {
-        const length = line.getTotalLength()
-        gsap.set(line, {
-          strokeDasharray: length,
-          strokeDashoffset: length,
-          opacity: 0.35,
-        })
+      // ── Initial states ──────────────────────────────────────────────────────
+      // India on the Mercator world map sits at roughly 70% x, 44% y
+      gsap.set(worldEl, {
+        opacity: 1,
+        scale: 1,
+        transformOrigin: '70% 44%',   // pinpoint India on the world map
+        filter: 'blur(0px)',
       })
-      gsap.set(hotspotElements, { opacity: 0, y: 12, scale: 0.88, xPercent: -50, yPercent: -50 })
+      // IndiaMap starts invisible, slightly scaled down, centered
+      gsap.set(indiaEl, {
+        opacity: 0,
+        scale: 0.85,
+        transformOrigin: '50% 50%',
+        filter: 'blur(12px)',
+      })
 
+      // Hide lines and hotspots
+      lineElements.forEach((line) => {
+        const length = line.getTotalLength?.() ?? 200
+        gsap.set(line, { strokeDasharray: length, strokeDashoffset: length, opacity: 0 })
+      })
+      gsap.set(hotspotElements, { opacity: 0, scale: 0.4, transformOrigin: 'center center' })
+
+      // ── ScrollTrigger timeline ───────────────────────────────────────────────
       const tween = gsap.timeline({
         scrollTrigger: {
           trigger: track,
           start: 'top top',
           end: () => `+=${getScrollDistance()}`,
-          scrub: 0.85,
+          scrub: 1.2,
           pin: sticky,
           invalidateOnRefresh: true,
         },
       })
 
       tween
+        // ── Phase 1 (0 → 0.45): Zoom world map INTO India + blur out ────────
+        .to(
+          worldEl,
+          {
+            scale: 5,           // deep zoom towards India's coords
+            opacity: 0,
+            filter: 'blur(8px)',
+            duration: 0.45,
+            ease: 'power2.inOut',
+          },
+          0,
+        )
+
+        // ── Phase 2 (0.3 → 0.65): IndiaMap emerges from the zoom ─────────────
+        // Starts slightly before world fully fades — creates a seamless blend
+        .to(
+          indiaEl,
+          {
+            opacity: 1,
+            scale: 1,
+            filter: 'blur(0px)',
+            duration: 0.4,
+            ease: 'power2.out',
+          },
+          0.3,                  // overlap with world fade
+        )
+
+        // ── Phase 3 (0.55 → 0.95): Draw mesh lines across India ─────────────
         .to(
           lineElements,
           {
             strokeDashoffset: 0,
-            opacity: 0.85,
-            stagger: 0.06,
-            duration: 0.55,
+            opacity: 0.9,
+            stagger: { amount: 0.3, from: 'center' },
+            duration: 0.4,
             ease: 'none',
           },
-          0,
+          0.55,
         )
+
+        // ── Phase 4 (0.72 → 1.0): Pop up state icons ─────────────────────────
         .to(
           hotspotElements,
           {
             opacity: 1,
-            y: 0,
             scale: 1,
-            stagger: 0.08,
-            duration: 0.35,
-            ease: 'power2.out',
+            stagger: { amount: 0.28, from: 'random' },
+            duration: 0.3,
+            ease: 'back.out(2)',
           },
-          0.28,
+          0.72,
         )
 
       cleanupFns.push(() => {
@@ -202,7 +150,7 @@ export default function LivingNetworkSection({ enabled = true }: LivingNetworkSe
       setTrackHeight()
       if (!prefersReducedMotion) {
         lineElements.forEach((line) => {
-          const length = line.getTotalLength()
+          const length = line.getTotalLength?.() ?? 200
           gsap.set(line, { strokeDasharray: length })
         })
       }
@@ -211,9 +159,7 @@ export default function LivingNetworkSection({ enabled = true }: LivingNetworkSe
     window.addEventListener('resize', onResize)
     cleanupFns.push(() => window.removeEventListener('resize', onResize))
 
-    return () => {
-      cleanupFns.forEach((fn) => fn())
-    }
+    return () => cleanupFns.forEach((fn) => fn())
   }, [enabled])
 
   return (
@@ -226,10 +172,17 @@ export default function LivingNetworkSection({ enabled = true }: LivingNetworkSe
     >
       <div ref={stickyRef} className="living-network__sticky">
         <div className="living-network__media" aria-hidden="true">
-          <div
-            className="living-network__map living-network__map--fallback"
-            style={{ '--section-bg-image': `url(${LIVING_NETWORK_MAP_SRC})` } as CSSProperties}
-          />
+          {/* Layer 1: World Map — shown first, zooms into India & fades out */}
+          <div ref={worldRef} className="living-network__map-layer">
+            <WorldMap />
+          </div>
+          {/* Layer 2: India Map — hidden, emerges from zoom blur */}
+          <div ref={indiaRef} className="living-network__map-layer">
+            <IndiaMap
+              hotspots={LIVING_NETWORK_HOTSPOTS}
+              connections={LIVING_NETWORK_CONNECTIONS}
+            />
+          </div>
         </div>
 
         <div className="living-network__vignette" aria-hidden="true" />
@@ -237,31 +190,6 @@ export default function LivingNetworkSection({ enabled = true }: LivingNetworkSe
 
         <div className="living-network__stage">
           <p className="living-network__eyebrow">A Living Network</p>
-
-          <div className="living-network__map-stage" aria-hidden="true">
-            <svg
-              ref={meshRef}
-              className="living-network__mesh"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-            >
-              {meshPaths.map((path) => (
-                <path
-                  key={path.id}
-                  className="living-network__mesh-line"
-                  d={path.d}
-                  vectorEffect="non-scaling-stroke"
-                />
-              ))}
-            </svg>
-
-            <div ref={hotspotsRef} className="living-network__hotspots">
-              {LIVING_NETWORK_HOTSPOTS.map((hotspot) => (
-                <LivingNetworkHotspotNode key={hotspot.id} hotspot={hotspot} simplified={simplified} />
-              ))}
-            </div>
-          </div>
-
           <p className="living-network__caption">{LIVING_NETWORK_CAPTION}</p>
         </div>
       </div>

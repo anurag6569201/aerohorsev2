@@ -3,6 +3,7 @@ import { SECTIONS } from '../../content/sections'
 import { gsap } from '../../lib/gsap'
 import '../HeroTypography.css'
 import './InfraAwakensSection.css'
+import InteractiveInfraBackground from './InteractiveInfraBackground'
 
 const SCROLL_DISTANCE = () => Math.round(window.innerHeight * 1.05)
 
@@ -14,6 +15,7 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
   const trackRef = useRef<HTMLElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
   const imageRef = useRef<HTMLImageElement>(null)
+  const effectRef = useRef<HTMLDivElement>(null)
   const glowRef = useRef<HTMLDivElement>(null)
   const introRef = useRef<HTMLDivElement>(null)
   const storyRef = useRef<HTMLDivElement>(null)
@@ -25,11 +27,12 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
     const track = trackRef.current
     const sticky = stickyRef.current
     const image = imageRef.current
+    const effect = effectRef.current
     const glow = glowRef.current
     const intro = introRef.current
     const story = storyRef.current
     const scrollCue = scrollCueRef.current
-    if (!track || !sticky || !image || !glow || !intro || !story || !scrollCue) return
+    if (!track || !sticky || !image || !effect || !glow || !intro || !story || !scrollCue) return
 
     const introLines = intro.querySelectorAll<HTMLElement>('.infra-section__reveal')
     const storyLines = story.querySelectorAll<HTMLElement>('.infra-section__reveal')
@@ -50,7 +53,7 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
       gsap.set(story, { opacity: 0 })
       gsap.set(introLines, { opacity: 1, y: 0, filter: 'blur(0px)' })
       gsap.set(storyLines, { opacity: 1, y: 0, filter: 'blur(0px)' })
-      gsap.set(image, { scale: 1, yPercent: 0, xPercent: 0 })
+      gsap.set([image, effect], { scale: 1, yPercent: 0, xPercent: 0 })
       gsap.set(glow, { opacity: 0.6 })
 
       const tween = gsap.timeline({
@@ -80,14 +83,14 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
       gsap.set(intro, { opacity: 1 })
       gsap.set(story, { opacity: 0, pointerEvents: 'none' })
       gsap.set(scrollCue, { opacity: 0, y: 10 })
-      gsap.set(introLines, { opacity: 0, y: 36, filter: 'blur(12px)' })
+      gsap.set(introLines, { opacity: 0, y: 36, filter: 'blur(0px)' })
       gsap.set(storyLines, {
         opacity: 0,
         y: 28,
-        filter: 'blur(10px)',
+        filter: 'blur(0px)',
         clipPath: 'inset(100% 0 0 0)',
       })
-      gsap.set(image, { scale: 1.26, yPercent: 12, xPercent: -2 })
+      gsap.set([image, effect], { scale: 1.26, yPercent: 12, xPercent: -2 })
       gsap.set(glow, { opacity: 0, y: 20 })
 
       const approachTween = gsap.timeline({
@@ -101,7 +104,7 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
       })
 
       approachTween
-        .to(image, { scale: 1.2, yPercent: 8, xPercent: -1, ease: 'none', duration: 1 }, 0)
+        .to([image, effect], { scale: 1.2, yPercent: 8, xPercent: -1, ease: 'none', duration: 1 }, 0)
         .to(glow, { opacity: 0.55, y: 0, duration: 0.65, ease: 'power2.out' }, 0.25)
         .to(
           introLines,
@@ -129,7 +132,7 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
       })
 
       tween
-        .to(image, { scale: 1.04, yPercent: -16, xPercent: 2, ease: 'none', duration: 1 }, 0)
+        .to([image, effect], { scale: 1.04, yPercent: -16, xPercent: 2, ease: 'none', duration: 1 }, 0)
         .to(glow, { opacity: 0.28, y: -16, duration: 1, ease: 'none' }, 0)
         .to(scrollCue, { opacity: 0, y: 8, duration: 0.1, ease: 'power2.in' }, 0.22)
         .to(
@@ -137,7 +140,7 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
           {
             opacity: 0,
             y: -24,
-            filter: 'blur(8px)',
+            filter: 'blur(0px)',
             stagger: { each: 0.025, from: 'end' },
             duration: 0.14,
             ease: 'power2.inOut',
@@ -242,6 +245,14 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
               <span className="hero-typography__word hero-typography__word--solid">Autonomous</span>
             </p>
           </div>
+        </div>
+
+        <div className="infra-section__effect-overlay" aria-hidden="true">
+          <InteractiveInfraBackground
+            ref={effectRef}
+            className="infra-section__image"
+            src="/infra.png"
+          />
         </div>
 
         <div ref={scrollCueRef} className="infra-section__scroll-cue" aria-hidden="true">

@@ -18,6 +18,14 @@
   overflow: hidden;
 }
 
+.infra-section__effect-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .infra-section__image {
   display: block;
   width: 100%;
