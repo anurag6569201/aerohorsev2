@@ -1,0 +1,222 @@
+import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Canvas } from '@react-three/fiber'
+import type { Group, Mesh } from 'three'
+import DroneScene from './DroneScene'
+import DroneCameraController, {
+  type LandingAutoplayDirection,
+} from './DroneCameraController'
+import DroneMeshPicker from './DroneMeshPicker'
+import DroneMeshScreenAnchor from './DroneMeshScreenAnchor'
+import DroneSelectionLabel from './DroneSelectionLabel'
+import DroneViewPicker from './DroneViewPicker'
+import HeroTypography from './HeroTypography'
+import LandingNavbar from './LandingNavbar'
+import Loader from './Loader'
+import { useScrollExperience } from '../hooks/useScrollExperience'
+import type { DroneViewId } from '../lib/computeDroneCameraViews'
+import type { DroneCalloutOverlay } from '../lib/droneCalloutLayout'
+import InfraSection from './InfraSection'
+import './LandingPage.css'
+
+const SCROLL_PIXELS_PER_SECOND = 1300
+const VIDEO_PLAYBACK_RATE = 1.5
+
+export default function LandingPage() {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const scrollTrackRef = useRef<HTMLElement>(null)
+  const stickyRef = useRef<HTMLDivElement>(null)
+  const scrollControlRef = useRef<{ unlockScroll: () => void; snapToLandingEnd: () => void } | null>(
+    null,
+  )
+  const [videoReady, setVideoReady] = useState(false)
+  const [droneReady, setDroneReady] = useState(false)
+  const [scrollDistance, setScrollDistance] = useState(0)
+  const [landingScrollDistance, setLandingScrollDistance] = useState(0)
+  const [modelRoot, setModelRoot] = useState<Group | null>(null)
+  const [activeView, setActiveView] = useState<DroneViewId>('gimbal-pov')
+  const [landingAutoplay, setLandingAutoplay] = useState<LandingAutoplayDirection | null>(null)
+  const [landingProgress, setLandingProgress] = useState(0)
+  const [selectedMesh, setSelectedMesh] = useState<Mesh | null>(null)
+  const calloutOverlayRef = useRef<DroneCalloutOverlay | null>(null)
+  const isLoaded = videoReady && droneReady
+
+  const handleDroneReady = useCallback(() => {
+    setDroneReady(true)
+  }, [])
+
+  const handleModelReady = useCallback((model: Group) => {
+    setModelRoot(model)
+  }, [])
+
+  const handleMeshSelect = useCallback((mesh: Mesh | null) => {
+    setSelectedMesh(mesh)
+  }, [])
+
+  const handleVideoReady = useCallback(() => {
+    setVideoReady(true)
+  }, [])
+
+  const handleVideoMetadata = useCallback(() => {
+    const video = videoRef.current
+    if (!video || !Number.isFinite(video.duration)) return
+
+    video.pause()
+    video.currentTime = 0
+    video.playbackRate = VIDEO_PLAYBACK_RATE
+    setScrollDistance((video.duration / VIDEO_PLAYBACK_RATE) * SCROLL_PIXELS_PER_SECOND)
+    setLandingScrollDistance(Math.round(window.innerHeight))
+  }, [])
+
+  const handleLandingProgress = useCallback((progress: number) => {
+    setLandingProgress(progress)
+  }, [])
+
+  const handleVideoScrollComplete = useCallback(() => {
+    setLandingAutoplay('forward')
+  }, [])
+
+  const handleLandingReverseStart = useCallback(() => {
+    setLandingAutoplay('reverse')
+  }, [])
+
+  const handleLandingForwardComplete = useCallback(() => {
+    setLandingAutoplay(null)
+    setActiveView('front')
+    scrollControlRef.current?.snapToLandingEnd()
+    scrollControlRef.current?.unlockScroll()
+  }, [])
+
+  const handleLandingReverseComplete = useCallback(() => {
+    setLandingAutoplay(null)
+    setActiveView('gimbal-pov')
+    scrollControlRef.current?.unlockScroll()
+  }, [])
+
+  useScrollExperience({
+    enabled: isLoaded && landingScrollDistance > 0,
+    scrollDistance,
+    landingScrollDistance,
+    isScrollLocked: landingAutoplay !== null,
+    videoRef,
+    trackRef: scrollTrackRef,
+    stickyRef,
+    onVideoScrollComplete: handleVideoScrollComplete,
+    onLandingReverseStart: handleLandingReverseStart,
+    scrollControlRef,
+  })
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('is-landing-locked', landingAutoplay !== null)
+
+    return () => {
+      document.documentElement.classList.remove('is-landing-locked')
+    }
+  }, [landingAutoplay])
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('is-loading', !isLoaded)
+    document.body.classList.toggle('is-loading', !isLoaded)
+
+    return () => {
+      document.documentElement.classList.remove('is-loading')
+      document.body.classList.remove('is-loading')
+    }
+  }, [isLoaded])
+
+  const showLandingNavbar = activeView === 'front' && landingAutoplay !== 'reverse'
+  const showSelectionCallout = showLandingNavbar && selectedMesh !== null
+  const earthProgress = landingAutoplay
+    ? landingProgress
+    : activeView === 'front'
+      ? 1
+      : 0
+
+  return (
+    <>
+      {!isLoaded && <Loader />}
+
+      <video
+        ref={videoRef}
+        className="landing-video-source"
+        src="/video/aerohorse.mp4"
+        muted
+        playsInline
+        preload="auto"
+        onLoadedMetadata={handleVideoMetadata}
+        onCanPlayThrough={handleVideoReady}
+      />
+
+      <div className={`page ${isLoaded ? 'page--ready' : 'page--loading'}`}>
+        <section
+          ref={scrollTrackRef}
+          className="lens-experience-track"
+          style={{ height: `calc(100svh + ${scrollDistance + landingScrollDistance}px)` }}
+        >
+          <div ref={stickyRef} className="lens-experience">
+            <div
+              className="lens-experience__earth"
+              aria-hidden="true"
+              style={
+                {
+                  '--earth-progress': earthProgress,
+                } as CSSProperties
+              }
+            >
+              <img className="lens-experience__earth-image" src="/earth_rising.png" alt="" />
+            </div>
+            <HeroTypography visible={showLandingNavbar} />
+            <Canvas
+              className="lens-experience__canvas"
+              camera={{ position: [0, 0, 10], fov: 45, near: 0.01, far: 1000 }}
+              dpr={[1, 2]}
+              gl={{ antialias: true, alpha: true }}
+              onCreated={({ gl }) => {
+                gl.setClearColor(0x000000, 0)
+              }}
+            >
+              <Suspense fallback={null}>
+                <DroneScene
+                  videoRef={videoRef}
+                  videoReady={videoReady}
+                  selectedMesh={selectedMesh}
+                  onModelReady={handleModelReady}
+                />
+                <DroneMeshPicker model={modelRoot} onSelect={handleMeshSelect} />
+                <DroneMeshScreenAnchor
+                  mesh={showSelectionCallout ? selectedMesh : null}
+                  overlayRef={calloutOverlayRef}
+                />
+                <DroneCameraController
+                  model={modelRoot}
+                  activeView={activeView}
+                  selectedMesh={selectedMesh}
+                  landingAutoplay={landingAutoplay}
+                  onLandingProgress={handleLandingProgress}
+                  onLandingForwardComplete={handleLandingForwardComplete}
+                  onLandingReverseComplete={handleLandingReverseComplete}
+                  onReady={handleDroneReady}
+                />
+              </Suspense>
+            </Canvas>
+
+            {isLoaded && (
+              <>
+                <LandingNavbar visible={showLandingNavbar} />
+                <DroneSelectionLabel
+                  overlayRef={calloutOverlayRef}
+                  mesh={selectedMesh}
+                  visible={showSelectionCallout}
+                />
+                {!showLandingNavbar && (
+                  <DroneViewPicker activeView={activeView} onChange={setActiveView} />
+                )}
+              </>
+            )}
+          </div>
+        </section>
+
+        <InfraSection enabled={isLoaded} />
+      </div>
+    </>
+  )
+}

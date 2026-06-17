@@ -1,0 +1,274 @@
+.infra-section {
+  position: relative;
+  width: 100%;
+  background: #000000;
+}
+
+.infra-section__sticky {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.infra-section__media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.infra-section__image {
+  display: block;
+  width: 100%;
+  height: 118%;
+  object-fit: cover;
+  object-position: center 42%;
+  will-change: transform;
+  transform-origin: center center;
+}
+
+.infra-section__sticky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to bottom, #000000 0%, rgba(0, 0, 0, 0.65) 16vh, transparent 48vh);
+  pointer-events: none;
+}
+
+.infra-section__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 92% 72% at 50% 38%, transparent 38%, rgba(0, 0, 0, 0.5) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, transparent 28%, rgba(0, 0, 0, 0.22) 100%);
+  pointer-events: none;
+}
+
+.infra-section__glow {
+  position: absolute;
+  top: 24vh;
+  left: 50%;
+  z-index: 1;
+  width: min(70vw, 34rem);
+  height: min(36vw, 16rem);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(168, 85, 247, 0.18) 0%,
+    rgba(168, 85, 247, 0.06) 45%,
+    transparent 72%
+  );
+  transform: translateX(-50%);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.infra-section__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0.04;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.infra-section__stage {
+  position: absolute;
+  top: 30vh;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: grid;
+  place-items: start center;
+  width: 100%;
+  padding: 0 clamp(1rem, 4vw, 2.5rem);
+  pointer-events: none;
+}
+
+.infra-section__copy {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(96vw, 52rem);
+  text-align: center;
+  will-change: transform, opacity, filter;
+}
+
+.infra-section__copy--intro {
+  gap: clamp(0.28rem, 0.8vh, 0.55rem);
+}
+
+.infra-section__copy--story {
+  opacity: 0;
+  gap: clamp(0.1rem, 0.35vh, 0.28rem);
+}
+
+.infra-section__pause {
+  flex-shrink: 0;
+  width: 100%;
+  height: clamp(1.5rem, 4vh, 2.75rem);
+}
+
+.infra-section__accent {
+  position: relative;
+  flex-shrink: 0;
+  width: min(48vw, 24rem);
+  height: 1px;
+  margin-bottom: clamp(0.3rem, 0.75vh, 0.55rem);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(168, 85, 247, 0.12) 22%,
+    rgba(168, 85, 247, 0.82) 50%,
+    rgba(168, 85, 247, 0.12) 78%,
+    transparent 100%
+  );
+}
+
+.infra-section__accent::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a855f7;
+  box-shadow:
+    0 0 12px rgba(168, 85, 247, 1),
+    0 0 24px rgba(168, 85, 247, 0.6);
+  transform: translate(-50%, -50%);
+}
+
+.infra-section__reveal {
+  will-change: transform, opacity, filter, clip-path;
+}
+
+.infra-section__copy .hero-typography__line {
+  width: 100%;
+  text-align: center;
+  white-space: normal;
+}
+
+.infra-section__copy .hero-typography__line--headline {
+  font-size: clamp(1.75rem, 6.2vw, 4.25rem);
+  letter-spacing: 0.06em;
+  line-height: 0.95;
+  text-shadow: 0 0 36px rgba(168, 85, 247, 0.14);
+}
+
+.infra-section__copy .hero-typography__line--sub {
+  font-size: clamp(0.95rem, 3.2vw, 1.65rem);
+  letter-spacing: 0.16em;
+  line-height: 1.15;
+}
+
+.infra-section__copy--intro .hero-typography__line--headline {
+  font-size: clamp(2rem, 7.5vw, 5.5rem);
+  letter-spacing: 0.03em;
+  line-height: 0.92;
+}
+
+.infra-section__copy--intro .hero-typography__line--sub {
+  font-size: clamp(1.15rem, 5vw, 2.75rem);
+  letter-spacing: 0.11em;
+}
+
+.infra-section__copy .hero-typography__word--outline {
+  -webkit-text-stroke: 0.85px rgba(255, 255, 255, 0.88);
+}
+
+.infra-section__copy .hero-typography__word {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+.infra-section__scroll-cue {
+  position: absolute;
+  bottom: clamp(2rem, 6vh, 3.5rem);
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.infra-section__scroll-cue-line {
+  display: block;
+  width: 1px;
+  height: clamp(2.5rem, 5vh, 3.75rem);
+  background: linear-gradient(to bottom, rgba(168, 85, 247, 0.9), transparent);
+  animation: infra-scroll-pulse 2.2s ease-in-out infinite;
+}
+
+.infra-section__scroll-cue-label {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+@keyframes infra-scroll-pulse {
+  0%,
+  100% {
+    transform: scaleY(1);
+    opacity: 0.55;
+  }
+
+  50% {
+    transform: scaleY(0.72);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .infra-section__stage {
+    top: 28vh;
+  }
+
+  .infra-section__copy--intro .hero-typography__line--headline {
+    font-size: clamp(1.5rem, 8.5vw, 3.25rem);
+  }
+
+  .infra-section__copy--intro .hero-typography__line--sub {
+    font-size: clamp(0.85rem, 3.2vw, 1.25rem);
+  }
+
+  .infra-section__copy .hero-typography__line--headline {
+    font-size: clamp(1.35rem, 7vw, 2.75rem);
+  }
+
+  .infra-section__copy .hero-typography__line--sub {
+    font-size: clamp(0.78rem, 2.8vw, 1.05rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .infra-section__copy--story {
+    opacity: 1;
+  }
+
+  .infra-section__image {
+    height: 100%;
+  }
+
+  .infra-section__reveal,
+  .infra-section__copy,
+  .infra-section__glow {
+    will-change: auto;
+  }
+
+  .infra-section__scroll-cue-line {
+    animation: none;
+  }
+}

@@ -1,0 +1,202 @@
+.hero-typography {
+  --hero-accent-purple: #a855f7;
+  --hero-top-offset: calc(-50vh + clamp(5rem, 13.5vh, 4rem));
+  --hero-bottom-offset: clamp(7rem, 14vh, 10rem);
+
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-typography__block {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, 0) scale(0.92);
+  transition: transform 2.35s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.hero-typography__block--top {
+  transition-delay: 0s;
+}
+
+.hero-typography__block--bottom {
+  gap: clamp(0.15rem, 0.5vh, 0.4rem);
+  transition-delay: 0s;
+}
+
+.hero-typography__reveal {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(1.1rem) scale(0.96);
+  transition:
+    transform 1.65s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 1.5s ease;
+  will-change: transform, opacity, filter;
+}
+
+.hero-typography--visible .hero-typography__block--top {
+  transform: translate(-50%, var(--hero-top-offset)) scale(1);
+  transition-delay: 0.15s;
+}
+
+.hero-typography--visible .hero-typography__block--bottom {
+  transform: translate(-50%, var(--hero-bottom-offset)) scale(1);
+  transition-delay: 1.75s;
+}
+
+.hero-typography--visible .hero-typography__reveal--1 {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0) scale(1);
+  transition-delay: 0.2s;
+}
+
+.hero-typography--visible .hero-typography__reveal--2 {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0) scale(1);
+  transition-delay: 0.5s;
+}
+
+.hero-typography--visible .hero-typography__reveal--3 {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0) scale(1);
+  transition-delay: 1.9s;
+}
+
+.hero-typography--visible .hero-typography__reveal--4 {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0) scale(1);
+  transition-delay: 2.25s;
+}
+
+.hero-typography--visible .hero-typography__reveal--5 {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0) scale(1);
+  transition-delay: 2.6s;
+}
+
+.hero-typography__line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hero-typography__line--headline {
+  font-size: clamp(3.5rem, 12vw, 9rem);
+  letter-spacing: 0.03em;
+  line-height: 0.9;
+}
+
+.hero-typography__line--sub {
+  font-size: clamp(2rem, 8vw, 4.5rem);
+  letter-spacing: 0.11em;
+  line-height: 1;
+}
+
+.hero-typography__word--outline {
+  color: transparent;
+  -webkit-text-stroke: 1.2px rgba(255, 255, 255, 0.88);
+}
+
+.hero-typography__word--solid {
+  color: #ffffff;
+}
+
+.hero-typography__dot {
+  display: inline-block;
+  width: clamp(0.48rem, 1vw, 0.8rem);
+  height: clamp(0.48rem, 1vw, 0.8rem);
+  margin-left: 0.18em;
+  border-radius: 50%;
+  background: var(--hero-accent-purple);
+  box-shadow:
+    0 0 12px rgba(168, 85, 247, 1),
+    0 0 24px rgba(168, 85, 247, 0.65);
+  vertical-align: middle;
+  transform: translateY(-0.06em);
+}
+
+.hero-typography__accent {
+  position: relative;
+  flex-shrink: 0;
+  width: min(66vw, 44rem);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(168, 85, 247, 0.1) 22%,
+    rgba(168, 85, 247, 0.88) 50%,
+    rgba(168, 85, 247, 0.1) 78%,
+    transparent 100%
+  );
+}
+
+.hero-typography__accent::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hero-accent-purple);
+  box-shadow:
+    0 0 14px rgba(168, 85, 247, 1),
+    0 0 28px rgba(168, 85, 247, 0.65),
+    0 0 48px rgba(168, 85, 247, 0.3);
+  transform: translate(-50%, -50%);
+}
+
+.hero-typography__block--top .hero-typography__accent {
+  margin-bottom: clamp(0.3rem, 0.75vh, 0.55rem);
+}
+
+.hero-typography__block--bottom .hero-typography__accent {
+  margin-top: clamp(0.35rem, 0.85vh, 0.65rem);
+}
+
+@media (max-width: 900px) {
+  .hero-typography {
+    --hero-top-offset: calc(-50vh + clamp(4.75rem, 11vh, 6.5rem));
+    --hero-bottom-offset: clamp(7rem, 12vh, 9.5rem);
+  }
+
+  .hero-typography__line--headline {
+    font-size: clamp(2.25rem, 13vw, 5rem);
+  }
+
+  .hero-typography__line--sub {
+    font-size: clamp(1.1rem, 4.6vw, 1.85rem);
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-typography__line {
+    white-space: normal;
+    max-width: 96vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-typography__block,
+  .hero-typography__reveal {
+    transition-duration: 0.01ms;
+    transition-delay: 0s;
+    filter: none;
+  }
+}

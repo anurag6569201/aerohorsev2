@@ -1,0 +1,87 @@
+.drone-callout {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.drone-callout--visible.drone-callout--in-frame {
+  opacity: 1;
+  visibility: visible;
+}
+
+.drone-callout__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.drone-callout__line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.82);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 4 6;
+}
+
+.drone-callout__dot {
+  fill: #b46cff;
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-width: 1;
+  filter: drop-shadow(0 0 8px rgba(180, 108, 255, 0.85));
+}
+
+.drone-callout__dot--end {
+  filter: drop-shadow(0 0 6px rgba(180, 108, 255, 0.65));
+}
+
+.drone-callout__label {
+  position: absolute;
+  width: min(16rem, 42vw);
+  transform: translate(0, -50%);
+}
+
+.drone-callout__label[data-align='left'] {
+  text-align: right;
+  transform: translate(-100%, -50%);
+}
+
+.drone-callout__title {
+  display: block;
+  color: #b46cff;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.drone-callout__description {
+  display: block;
+  margin-top: 0.28rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+  .drone-callout__label {
+    width: min(12rem, 52vw);
+  }
+
+  .drone-callout__title {
+    font-size: 0.72rem;
+  }
+
+  .drone-callout__description {
+    font-size: 0.66rem;
+  }
+}
