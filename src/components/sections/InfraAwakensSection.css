@@ -18,13 +18,6 @@
   overflow: hidden;
 }
 
-.infra-section__effect-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  overflow: hidden;
-  pointer-events: none;
-}
 
 .infra-section__image {
   display: block;
@@ -41,7 +34,9 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(to bottom, #000000 0%, rgba(0, 0, 0, 0.65) 16vh, transparent 48vh);
+  background: 
+    linear-gradient(to bottom, #000000 0%, rgba(0, 0, 0, 0.65) 16vh, transparent 48vh),
+    linear-gradient(to top, #000000 0%, rgba(0, 0, 0, 0.8) 12vh, transparent 32vh);
   pointer-events: none;
 }
 

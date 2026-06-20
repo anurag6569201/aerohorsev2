@@ -58,6 +58,8 @@ type CommandLayerSectionProps = {
   enabled?: boolean
 }
 
+const SCROLL_DISTANCE = () => Math.round(window.innerHeight * 0.8)
+
 export default function CommandLayerSection({ enabled = true }: CommandLayerSectionProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const bgRef = useRef<HTMLDivElement>(null)
@@ -80,29 +82,35 @@ export default function CommandLayerSection({ enabled = true }: CommandLayerSect
 
     const cleanupFns: Array<() => void> = []
 
+    const setTrackHeight = () => {
+      section.style.height = prefersReducedMotion ? 'auto' : `calc(100svh + ${SCROLL_DISTANCE()}px)`
+    }
+    setTrackHeight()
+
+    const onResize = () => setTrackHeight()
+    window.addEventListener('resize', onResize)
+    cleanupFns.push(() => window.removeEventListener('resize', onResize))
+
     if (prefersReducedMotion) {
       gsap.set([title, subtitle, featureCards], { opacity: 1, y: 0 })
-      gsap.set(bg, { scale: 1 })
     } else {
       gsap.set(title, { opacity: 0, y: 28 })
       gsap.set(subtitle, { opacity: 0, y: 20 })
       gsap.set(featureCards, { opacity: 0, y: 36 })
-      gsap.set(bg, { scale: 1.12 })
 
-      const tween = gsap.timeline({
+      const contentTween = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'top 72%',
-          end: 'bottom 35%',
+          start: 'top top',
+          end: 'bottom bottom',
           scrub: 0.6,
           invalidateOnRefresh: true,
         },
       })
 
-      tween
-        .to(bg, { scale: 1, ease: 'none', duration: 1 }, 0)
-        .to(title, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, 0.15)
-        .to(subtitle, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, 0.28)
+      contentTween
+        .to(title, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, 0)
+        .to(subtitle, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, 0.15)
         .to(
           featureCards,
           {
@@ -112,12 +120,12 @@ export default function CommandLayerSection({ enabled = true }: CommandLayerSect
             duration: 0.35,
             ease: 'power3.out',
           },
-          0.38,
+          0.25,
         )
 
       cleanupFns.push(() => {
-        tween.scrollTrigger?.kill()
-        tween.kill()
+        contentTween.scrollTrigger?.kill()
+        contentTween.kill()
       })
     }
 
@@ -134,12 +142,12 @@ export default function CommandLayerSection({ enabled = true }: CommandLayerSect
       aria-label={SECTIONS.commandLayer.shortLabel}
       data-section={SECTIONS.commandLayer.number}
     >
+      <div className="command-layer__sticky">
       <div className="command-layer__media" aria-hidden="true">
-        <ClipPathMouseLayers imageSrc={COMMAND_LAYER_BG_SRC} enabled={enabled} />
         <div
           ref={bgRef}
-          className="command-layer__bg command-layer__bg--fallback"
-          style={{ '--section-bg-image': `url(${COMMAND_LAYER_BG_SRC})` } as CSSProperties}
+          className="command-layer__bg"
+          style={{ backgroundImage: `url(/cmd_layer.png)` }}
         />
       </div>
 
@@ -147,6 +155,7 @@ export default function CommandLayerSection({ enabled = true }: CommandLayerSect
       <div className="command-layer__grain" aria-hidden="true" />
 
       <div className="command-layer__stage">
+        
         <h2 ref={titleRef} className="command-layer__title">
           Command Layer
         </h2>
@@ -155,16 +164,23 @@ export default function CommandLayerSection({ enabled = true }: CommandLayerSect
         </p>
 
         <div ref={featuresRef} className="command-layer__features">
-          {COMMAND_FEATURES.map((feature) => (
-            <article key={feature.id} className="command-layer__feature">
-              <div className="command-layer__feature-icon">
-                <CommandFeatureIconGlyph icon={feature.icon} />
-              </div>
-              <h3 className="command-layer__feature-title">{feature.title}</h3>
-              <p className="command-layer__feature-copy">{feature.description}</p>
-            </article>
+          {COMMAND_FEATURES.map((feature, index) => (
+            <div key={feature.id} style={{ display: 'contents' }}>
+              {index > 0 && <div className="command-layer__feature-separator" aria-hidden="true" />}
+              <article className="command-layer__feature">
+                <div className="command-layer__feature-icon">
+                  <CommandFeatureIconGlyph icon={feature.icon} />
+                </div>
+                <h3 className="command-layer__feature-title">
+                  {feature.title.split(' ').map((word, i) => (
+                    <span key={i} style={{ display: 'block' }}>{word}</span>
+                  ))}
+                </h3>
+              </article>
+            </div>
           ))}
         </div>
+      </div>
       </div>
     </section>
   )

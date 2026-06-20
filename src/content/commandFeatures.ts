@@ -12,7 +12,7 @@ export type CommandFeature = {
 }
 
 export const COMMAND_LAYER_SUBTITLE =
-  'Operational intelligence for autonomous infrastructure at national scale.'
+  'Operational intelligence for autonomous infrastructure'
 
 export const COMMAND_FEATURES: CommandFeature[] = [
   {

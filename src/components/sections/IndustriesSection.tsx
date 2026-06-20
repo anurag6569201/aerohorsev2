@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { CLIP_SHAPES } from '../../content/clipShapes'
 import { INDUSTRY_PANELS, type IndustryIcon, type IndustryPanel } from '../../content/industries'
 import { SECTIONS } from '../../content/sections'
-import { useClipPathMorph } from '../../hooks/useClipPathMorph'
 import { gsap, ScrollTrigger } from '../../lib/gsap'
 import './IndustriesSection.css'
 
@@ -61,12 +59,6 @@ function IndustryPanelCard({
   simplified,
 }: IndustryPanelCardProps) {
   const panelRef = useRef<HTMLElement>(null)
-  const revealRef = useRef<HTMLDivElement>(null)
-  const { morphTo, morphFrom, kill } = useClipPathMorph(revealRef, {
-    fromPath: CLIP_SHAPES.panelRevealStart,
-    toPath: CLIP_SHAPES.panelRevealEnd,
-    simplified,
-  })
 
   useEffect(() => {
     const panelEl = panelRef.current
@@ -80,7 +72,6 @@ function IndustryPanelCard({
         ease: 'power2.out',
         overwrite: 'auto',
       })
-      morphTo()
     }
 
     const onLeave = () => {
@@ -92,7 +83,6 @@ function IndustryPanelCard({
         ease: 'power2.out',
         overwrite: 'auto',
       })
-      morphFrom()
     }
 
     panelEl.addEventListener('mouseenter', onEnter)
@@ -101,9 +91,8 @@ function IndustryPanelCard({
     return () => {
       panelEl.removeEventListener('mouseenter', onEnter)
       panelEl.removeEventListener('mouseleave', onLeave)
-      kill()
     }
-  }, [activeIndexRef, index, kill, morphFrom, morphTo, simplified])
+  }, [activeIndexRef, index, simplified])
 
   useEffect(() => {
     const panelEl = panelRef.current
@@ -139,7 +128,6 @@ function IndustryPanelCard({
       className={`industries__panel${isActive ? ' industries__panel--active' : ''}`}
       data-cursor-video=""
     >
-      <div ref={revealRef} className="industries__panel-reveal" aria-hidden="true" />
       <div className="industries__panel-icon">
         <IndustryIconGlyph icon={panel.icon} />
       </div>

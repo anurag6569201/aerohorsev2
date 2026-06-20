@@ -23,6 +23,7 @@ const IndiaMap = forwardRef(({
   onPointClick,
 }, ref) => {
   const [hoveredState, setHoveredState] = useState(null);
+  const [hoveredHotspot, setHoveredHotspot] = useState(null);
 
   return (
     <div ref={ref} style={{ width: "100vw", height: "100%" }} className="india-map-container">
@@ -95,11 +96,15 @@ const IndiaMap = forwardRef(({
         })}
 
         {/* --- Hotspots --- */}
-        {hotspots.map((hotspot) => (
+        {hotspots.map((hotspot) => {
+          const isHovered = hoveredHotspot === hotspot.id;
+          return (
           <Marker
             key={hotspot.id}
             coordinates={hotspot.coordinates}
             onClick={() => onPointClick?.(hotspot)}
+            onMouseEnter={() => setHoveredHotspot(hotspot.id)}
+            onMouseLeave={() => setHoveredHotspot(null)}
             className="living-network__hotspot"
           >
             <g className="living-network__hotspot-group">
@@ -138,12 +143,63 @@ const IndiaMap = forwardRef(({
                       pointerEvents: "none",
                       fontWeight: 600,
                       letterSpacing: "0.08em",
-                      textTransform: "uppercase"
+                      textTransform: "uppercase",
+                      opacity: isHovered ? 1 : 0.7,
+                      transition: 'opacity 0.3s ease'
                     }}
                     className="living-network__hotspot-label"
                   >
                     {hotspot.label}
                   </text>
+
+                  {/* Big Annotation Lines & Text (Default) */}
+                  {hotspot.annotation && (
+                    <g 
+                      style={{ 
+                        pointerEvents: 'none',
+                        opacity: isHovered ? 1 : 0.65,
+                        transition: 'opacity 0.3s ease'
+                      }}
+                    >
+                      <path 
+                        d={hotspot.annotation.path} 
+                        fill="none" 
+                        stroke="#38bdf8" 
+                        strokeWidth={1} 
+                        strokeDasharray="4 4" 
+                      />
+                      <text
+                        x={hotspot.annotation.textX}
+                        y={hotspot.annotation.textY}
+                        textAnchor={hotspot.annotation.align}
+                        style={{
+                          fontFamily: "var(--font-sans)",
+                          fontSize: 10,
+                          fill: "#38bdf8",
+                          fontWeight: 600,
+                          letterSpacing: "0.08em",
+                          textTransform: "uppercase"
+                        }}
+                      >
+                        {hotspot.details}
+                      </text>
+                      <text
+                        x={hotspot.annotation.textX}
+                        y={hotspot.annotation.textY + 14}
+                        textAnchor={hotspot.annotation.align}
+                        style={{
+                          fontFamily: "var(--font-sans)",
+                          fontSize: 8,
+                          fill: "rgba(226, 232, 240, 0.8)",
+                          fontWeight: 400,
+                        }}
+                      >
+                        {hotspot.subtext}
+                      </text>
+                    </g>
+                  )}
+
+
                 </>
               ) : (
                 <>
@@ -154,7 +210,7 @@ const IndiaMap = forwardRef(({
               )}
             </g>
           </Marker>
-        ))}
+        )})}
       </ComposableMap>
     </div>
   );

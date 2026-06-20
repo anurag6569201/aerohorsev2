@@ -7,6 +7,14 @@ export type LivingNetworkHotspot = {
   coordinates: [number, number]
   type: 'icon' | 'dot'
   Icon?: React.ElementType
+  details?: string
+  subtext?: string
+  annotation?: {
+    path: string
+    textX: number
+    textY: number
+    align: 'start' | 'end'
+  }
 }
 
 export const LIVING_NETWORK_CAPTION =
@@ -14,11 +22,26 @@ export const LIVING_NETWORK_CAPTION =
 
 export const LIVING_NETWORK_HOTSPOTS: LivingNetworkHotspot[] = [
   // Icons in different states across India
-  { id: 'ind', label: 'INDUSTRIES', coordinates: [71.5, 23.0], type: 'icon', Icon: Factory }, // Gujarat
-  { id: 'ports', label: 'PORTS', coordinates: [73.5, 16.0], type: 'icon', Icon: Anchor }, // Maharashtra/Goa
-  { id: 'cities', label: 'CITIES', coordinates: [78.0, 27.5], type: 'icon', Icon: Building2 }, // UP
-  { id: 'safety', label: 'SAFETY', coordinates: [87.5, 23.5], type: 'icon', Icon: ShieldCheck }, // West Bengal
-  { id: 'coast', label: 'COASTS', coordinates: [77.0, 10.0], type: 'icon', Icon: Radar }, // Kerala/TN
+  { 
+    id: 'ind', label: 'INDUSTRIES', coordinates: [71.5, 23.0], type: 'icon', Icon: Factory, details: 'INDUSTRIAL HUB', subtext: '99.9% Uptime Monitored',
+    annotation: { path: "M -15 -10 L -50 -40 L -200 -40", textX: -200, textY: -45, align: 'start' }
+  },
+  { 
+    id: 'ports', label: 'PORTS', coordinates: [73.5, 16.0], type: 'icon', Icon: Anchor, details: 'NAVAL PORTS', subtext: 'Real-time Logistics',
+    annotation: { path: "M -15 10 L -50 50 L -180 50", textX: -180, textY: 45, align: 'start' }
+  },
+  { 
+    id: 'cities', label: 'CITIES', coordinates: [78.0, 27.5], type: 'icon', Icon: Building2, details: 'SMART CITIES', subtext: 'Urban Safety Grid',
+    annotation: { path: "M 15 -15 L 60 -70 L 210 -70", textX: 210, textY: -75, align: 'end' }
+  },
+  { 
+    id: 'safety', label: 'SAFETY', coordinates: [87.5, 23.5], type: 'icon', Icon: ShieldCheck, details: 'CRITICAL SAFETY', subtext: 'Threat Detection',
+    annotation: { path: "M 20 0 L 70 -10 L 190 -10", textX: 190, textY: -15, align: 'end' }
+  },
+  { 
+    id: 'coast', label: 'COASTS', coordinates: [77.0, 10.0], type: 'icon', Icon: Radar, details: 'COASTAL RADAR', subtext: '360° Surveillance',
+    annotation: { path: "M 15 15 L 60 60 L 180 60", textX: 180, textY: 55, align: 'end' }
+  },
 
   // Internal City Dots (Major Indian Cities)
   { id: 'c1', label: 'Delhi', coordinates: [77.2, 28.6], type: 'dot' },
