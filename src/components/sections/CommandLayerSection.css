@@ -2,6 +2,7 @@
   position: relative;
   width: 100%;
   background: #000000;
+  z-index: 2;
 }
 
 .command-layer__sticky {
@@ -10,7 +11,8 @@
   width: 100%;
   height: 100vh;
   height: 100svh;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .command-layer__media {
@@ -73,6 +75,19 @@
   padding-bottom: clamp(3rem, 10vh, 6rem);
   text-align: center;
 }
+
+
+.command-layer__man {
+  position: absolute;
+  bottom: -36vh;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 110vh;
+  z-index: 100;
+  pointer-events: none;
+  will-change: transform;
+}
+
 
 .command-layer__title {
   margin: 0;

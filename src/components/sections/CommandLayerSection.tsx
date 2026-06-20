@@ -1,15 +1,22 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useRef } from 'react'
 import {
   COMMAND_FEATURES,
-  COMMAND_LAYER_BG_SRC,
   COMMAND_LAYER_SUBTITLE,
   type CommandFeatureIcon,
 } from '../../content/commandFeatures'
 import { SECTIONS } from '../../content/sections'
 import { gsap } from '../../lib/gsap'
-import ClipPathMouseLayers from '../effects/ClipPathMouseLayers'
 import '../HeroTypography.css'
 import './CommandLayerSection.css'
+import CinematicCarousel from './Carousel/Carousel'
+
+
+const banners = [
+  "/crousal/img1.png",
+  "/crousal/img2.png",
+  "/crousal/img3.png"
+];
+
 
 function CommandFeatureIconGlyph({ icon }: { icon: CommandFeatureIcon }) {
   switch (icon) {
@@ -66,6 +73,8 @@ export default function CommandLayerSection({ enabled = true }: CommandLayerSect
   const titleRef = useRef<HTMLHeadingElement>(null)
   const subtitleRef = useRef<HTMLParagraphElement>(null)
   const featuresRef = useRef<HTMLDivElement>(null)
+  const carouselRef = useRef<HTMLDivElement>(null)
+  const manRef = useRef<HTMLImageElement>(null)
 
   useEffect(() => {
     if (!enabled) return
@@ -107,6 +116,13 @@ export default function CommandLayerSection({ enabled = true }: CommandLayerSect
           invalidateOnRefresh: true,
         },
       })
+
+      if (bg) {
+        contentTween.to(bg, { y: 150, scale: 1.05, ease: 'none' }, 0)
+      }
+      if (manRef.current) {
+        contentTween.to(manRef.current, { y: -300, scale: 1.1, ease: 'none' }, 0)
+      }
 
       contentTween
         .to(title, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, 0)
@@ -155,15 +171,34 @@ export default function CommandLayerSection({ enabled = true }: CommandLayerSect
       <div className="command-layer__grain" aria-hidden="true" />
 
       <div className="command-layer__stage">
-        
-        <h2 ref={titleRef} className="command-layer__title">
+        <div ref={carouselRef} className="carousel-wrapper">
+           <CinematicCarousel 
+             images={banners} 
+             totalWidth={1800} 
+             bannerHeight={380} 
+             radius={900} 
+             segments={80} 
+             carouselRadius={800}
+             showControls={true}
+           />
+        </div>
+
+        <img 
+          ref={manRef}
+          src="/man.png" 
+          alt="Command Officer" 
+          className="command-layer__man" 
+          aria-hidden="true" 
+        />
+
+        <h2 ref={titleRef} className="command-layer__title" style={{ position: 'relative', zIndex: 103 }}>
           Command Layer
         </h2>
-        <p ref={subtitleRef} className="command-layer__subtitle">
+        <p ref={subtitleRef} className="command-layer__subtitle" style={{ position: 'relative', zIndex: 103 }}>
           {COMMAND_LAYER_SUBTITLE}
         </p>
 
-        <div ref={featuresRef} className="command-layer__features">
+        <div ref={featuresRef} className="command-layer__features" style={{ position: 'relative', zIndex: 103 }}>
           {COMMAND_FEATURES.map((feature, index) => (
             <div key={feature.id} style={{ display: 'contents' }}>
               {index > 0 && <div className="command-layer__feature-separator" aria-hidden="true" />}

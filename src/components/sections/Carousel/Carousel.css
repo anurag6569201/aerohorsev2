@@ -1,0 +1,109 @@
+
+
+/* CinematicCarousel Components */
+.carousel-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 10;
+}
+
+.carousel-ring {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.carousel-item {
+  position: absolute;
+}
+
+.carousel-drag-pane {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  cursor: grab;
+  touch-action: none;
+}
+
+.carousel-drag-pane:active {
+  cursor: grabbing;
+}
+
+.carousel-controls {
+  position: absolute;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 30;
+  display: flex;
+  gap: 0.75rem;
+  pointer-events: auto;
+}
+
+.control-btn {
+  width: 3rem;
+  height: 3rem;
+  background-color: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: white;
+  transition: background-color 0.2s ease;
+}
+
+.control-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* CurvedBanner Components */
+.curved-banner-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.curved-banner-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.curved-banner-segment {
+  position: absolute;
+  background-repeat: no-repeat;
+  overflow: hidden;
+  opacity: 0.8;
+  filter: hue-rotate(-20deg) saturate(1.4) brightness(0.9);
+  border: none;
+}
+
+.curved-banner-segment-overlay {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  position: relative;
+  z-index: 10;
+}
+
+.carousel-wrapper {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -400px;
+  bottom: -100px;
+  pointer-events: auto;
+}
