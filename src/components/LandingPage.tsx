@@ -272,12 +272,20 @@ function LandingPageContent() {
         <InfraAwakensSection enabled={isLoaded} />
         <LivingNetworkSection enabled={isLoaded} />
         <CommandLayerSection enabled={isLoaded} />
+        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px #020302',zIndex:'100',background:'#000'}}></section>
+        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px #020302',zIndex:'1',background:'#000'}}></section>
         <HardwareEcosystemSection enabled={isLoaded} />
-                <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 60px #020302',zIndex:'100'}}></section>
-        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 60px #020302',zIndex:'1'}}></section>
+        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px #05060e',zIndex:'100',background:'#05060e'}}></section>
+        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px #05060e',zIndex:'1',background:'#05060e'}}></section>
         <OneEcosystemSection enabled={isLoaded} />
+        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px #05060e',zIndex:'100',background:'#05060e'}}></section>
+        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px #05060e',zIndex:'1',background:'#05060e'}}></section>
         <IndustriesSection enabled={isLoaded} />
+        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px #05060e',zIndex:'100',background:'#05060e'}}></section>
+        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 120px 80px #05060e',zIndex:'100',background:'#05060e'}}></section>
         <VisionSection enabled={isLoaded} />
+                <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px #05060e',zIndex:'100',background:'#05060e'}}></section>
+        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 120px 80px #05060e',zIndex:'100',background:'#05060e'}}></section>
         <SiteFooter />
 
         <SectionNavRail visible={showSectionNav} />

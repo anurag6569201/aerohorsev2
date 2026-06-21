@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
-import { INDUSTRY_PANELS, type IndustryIcon, type IndustryPanel } from '../../content/industries'
+import { useRef } from 'react'
 import { SECTIONS } from '../../content/sections'
-import { gsap, ScrollTrigger } from '../../lib/gsap'
+import { INDUSTRY_PANELS, type IndustryIcon } from '../../content/industries'
+import CinematicCarousel from './Carousel/Carousel'
 import './IndustriesSection.css'
 
 function IndustryIconGlyph({ icon }: { icon: IndustryIcon }) {
@@ -40,107 +40,14 @@ function IndustryIconGlyph({ icon }: { icon: IndustryIcon }) {
   }
 }
 
-const INACTIVE_OPACITY = 0.28
-const MOBILE_BREAKPOINT = 768
-
-type IndustryPanelCardProps = {
-  panel: IndustryPanel
-  index: number
-  isActive: boolean
-  activeIndexRef: RefObject<number>
-  simplified: boolean
-}
-
-function IndustryPanelCard({
-  panel,
-  index,
-  isActive,
-  activeIndexRef,
-  simplified,
-}: IndustryPanelCardProps) {
-  const panelRef = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    const panelEl = panelRef.current
-    if (!panelEl || simplified) return
-
-    const onEnter = () => {
-      gsap.to(panelEl, {
-        scale: 1.012,
-        filter: 'brightness(1.1)',
-        duration: 0.4,
-        ease: 'power2.out',
-        overwrite: 'auto',
-      })
-    }
-
-    const onLeave = () => {
-      const isActivePanel = index === activeIndexRef.current
-      gsap.to(panelEl, {
-        scale: 1,
-        filter: isActivePanel ? 'brightness(1.04)' : 'brightness(0.88)',
-        duration: 0.35,
-        ease: 'power2.out',
-        overwrite: 'auto',
-      })
-    }
-
-    panelEl.addEventListener('mouseenter', onEnter)
-    panelEl.addEventListener('mouseleave', onLeave)
-
-    return () => {
-      panelEl.removeEventListener('mouseenter', onEnter)
-      panelEl.removeEventListener('mouseleave', onLeave)
-    }
-  }, [activeIndexRef, index, simplified])
-
-  useEffect(() => {
-    const panelEl = panelRef.current
-    if (!panelEl || !simplified) return
-
-    const onEnter = () => {
-      gsap.to(panelEl, { scale: 1.02, opacity: 1, duration: 0.3, ease: 'power2.out', overwrite: 'auto' })
-    }
-
-    const onLeave = () => {
-      const isActivePanel = index === activeIndexRef.current
-      gsap.to(panelEl, {
-        scale: 1,
-        opacity: isActivePanel ? 1 : INACTIVE_OPACITY,
-        duration: 0.3,
-        ease: 'power2.out',
-        overwrite: 'auto',
-      })
-    }
-
-    panelEl.addEventListener('mouseenter', onEnter)
-    panelEl.addEventListener('mouseleave', onLeave)
-
-    return () => {
-      panelEl.removeEventListener('mouseenter', onEnter)
-      panelEl.removeEventListener('mouseleave', onLeave)
-    }
-  }, [activeIndexRef, index, simplified])
-
-  return (
-    <article
-      ref={panelRef}
-      className={`industries__panel${isActive ? ' industries__panel--active' : ''}`}
-      data-cursor-video=""
-    >
-      <div className="industries__panel-icon">
-        <IndustryIconGlyph icon={panel.icon} />
-      </div>
-      <div className="industries__panel-body">
-        <h3 className="industries__panel-title">{panel.title}</h3>
-        <p className="industries__panel-copy">{panel.description}</p>
-      </div>
-      <span className="industries__panel-arrow" aria-hidden="true">
-        →
-      </span>
-    </article>
-  )
-}
+const baseImages = [
+  "/industry/ports.png",
+  "/industry/industry.png",
+  "/industry/public_safety.png",
+  "/industry/costline.png",
+  "/industry/smart_city.png"
+]
+const industryImages = [...baseImages, ...baseImages]
 
 type IndustriesSectionProps = {
   enabled?: boolean
@@ -148,74 +55,22 @@ type IndustriesSectionProps = {
 
 export default function IndustriesSection({ enabled = true }: IndustriesSectionProps) {
   const sectionRef = useRef<HTMLElement>(null)
-  const panelsRef = useRef<HTMLDivElement>(null)
-  const activeIndexRef = useRef(0)
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [simplified, setSimplified] = useState(false)
 
-  activeIndexRef.current = activeIndex
+  if (!enabled) return null
 
-  useEffect(() => {
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const touchQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px), (pointer: coarse)`)
-
-    const update = () => setSimplified(motionQuery.matches || touchQuery.matches)
-    update()
-
-    motionQuery.addEventListener('change', update)
-    touchQuery.addEventListener('change', update)
-
-    return () => {
-      motionQuery.removeEventListener('change', update)
-      touchQuery.removeEventListener('change', update)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!enabled) return
-
-    const section = sectionRef.current
-    const panels = panelsRef.current
-    if (!section || !panels) return
-
-    const panelElements = panels.querySelectorAll<HTMLElement>('.industries__panel')
-
-    const triggers = INDUSTRY_PANELS.map((_, index) => {
-      const element = panelElements[index]
-      if (!element) return null
-
-      return ScrollTrigger.create({
-        trigger: element,
-        start: 'top 58%',
-        end: 'bottom 42%',
-        onEnter: () => setActiveIndex(index),
-        onEnterBack: () => setActiveIndex(index),
-      })
-    }).filter(Boolean)
-
-    return () => {
-      triggers.forEach((trigger) => trigger?.kill())
-    }
-  }, [enabled])
-
-  useEffect(() => {
-    const panels = panelsRef.current
-    if (!panels) return
-
-    const panelElements = panels.querySelectorAll<HTMLElement>('.industries__panel')
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) return
-
-    panelElements.forEach((panel, index) => {
-      gsap.to(panel, {
-        opacity: index === activeIndex ? 1 : INACTIVE_OPACITY,
-        filter: index === activeIndex ? 'brightness(1.04)' : 'brightness(0.88)',
-        duration: 0.4,
-        ease: 'power2.out',
-        overwrite: 'auto',
-      })
-    })
-  }, [activeIndex])
+  const overlays = [...INDUSTRY_PANELS, ...INDUSTRY_PANELS].map((panel, idx) => (
+    <div key={idx} style={{ position: 'absolute', bottom: '4rem', left: '50%', transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', textShadow: '0 2px 10px rgba(0,0,0,0.8)' }}>
+      <div style={{ width: '4rem', height: '4rem', color: 'rgba(255,255,255,0.9)' }}>
+        <IndustryIconGlyph icon={panel.icon} />
+      </div>
+      <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.25rem', letterSpacing: '0.15em', fontWeight: 700, color: '#ffffff', textTransform: 'uppercase' }}>
+        {panel.title}
+      </h3>
+      <span style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: 'rgba(255,255,255,0.6)' }}>
+        →
+      </span>
+    </div>
+  ))
 
   return (
     <section
@@ -224,24 +79,28 @@ export default function IndustriesSection({ enabled = true }: IndustriesSectionP
       className="industries"
       aria-label={SECTIONS.industries.shortLabel}
       data-section={SECTIONS.industries.number}
+      style={{ overflow: 'hidden', paddingBottom: '4rem' }}
     >
       <div className="industries__gradient" aria-hidden="true" />
 
-      <div className="industries__stage">
-        <p className="industries__eyebrow">Industries</p>
-        <h2 className="industries__title">Mission-Critical Domains</h2>
+      <div className="industries__stage" style={{ minHeight: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div style={{ textAlign: 'center', marginBottom: '4rem', zIndex: 10 }}>
+          <p className="industries__eyebrow">Industries</p>
+          <h2 className="industries__title" style={{ margin: 0 }}>Mission-Critical Domains</h2>
+        </div>
 
-        <div ref={panelsRef} className="industries__panels">
-          {INDUSTRY_PANELS.map((panel, index) => (
-            <IndustryPanelCard
-              key={panel.id}
-              panel={panel}
-              index={index}
-              isActive={index === activeIndex}
-              activeIndexRef={activeIndexRef}
-              simplified={simplified}
-            />
-          ))}
+        <div style={{ position: 'relative', width: '100%', height: '50vh', margin: '2rem 0' }}>
+          <CinematicCarousel 
+            images={industryImages} 
+            overlays={overlays}
+            totalWidth={560} 
+            bannerHeight={500} 
+            radius={700} 
+            segments={40} 
+            carouselRadius={900}
+            scale={0.9}
+            showControls={true}
+          />
         </div>
       </div>
     </section>

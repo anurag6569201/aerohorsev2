@@ -24,6 +24,8 @@
   align-items: center;
   min-height: inherit;
   padding: clamp(4rem, 12vh, 7rem) clamp(1.25rem, 5vw, 3rem);
+  padding-left: 0;
+  padding-right: 0;
 }
 
 .industries__eyebrow {

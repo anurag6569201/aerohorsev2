@@ -9,13 +9,15 @@ export const CurvedBanner = ({
   totalWidth = 1200, 
   height = 300, 
   radius = 1000, 
-  segments = 36 
+  segments = 36,
+  overlay
 }: { 
   src: string; 
   totalWidth?: number; 
   height?: number | string; 
   radius?: number; 
   segments?: number; 
+  overlay?: React.ReactNode;
 }) => {
   const segmentWidth = totalWidth / segments;
   const anglePerSegment = (totalWidth / radius) * (180 / Math.PI) / segments;
@@ -58,8 +60,24 @@ export const CurvedBanner = ({
                 style={{ 
                   background: 'black', 
                   opacity: Math.abs(angle/maxAngle) * 0.3,
+                  position: 'absolute',
+                  inset: 0,
+                  zIndex: 5
                  }}
               />
+              {overlay && (
+                <div style={{
+                  position: 'absolute',
+                  width: totalWidth,
+                  height: '100%',
+                  left: -(i * segmentWidth),
+                  top: 0,
+                  pointerEvents: 'none',
+                  zIndex: 10
+                }}>
+                  {overlay}
+                </div>
+              )}
             </div>
           );
         })}
@@ -70,6 +88,7 @@ export const CurvedBanner = ({
 
 export default function CinematicCarousel({
   images,
+  overlays,
   totalWidth = 1600,
   bannerHeight = 240,
   radius = 800,
@@ -80,6 +99,7 @@ export default function CinematicCarousel({
   className = ""
 }: {
   images: string[];
+  overlays?: React.ReactNode[];
   totalWidth?: number;
   bannerHeight?: number | string;
   radius?: number;
@@ -149,6 +169,11 @@ export default function CinematicCarousel({
 
   return (
     <div className={`carousel-container ${className}`} style={{ perspective: '1200px' }}>
+      <motion.div
+        className="carousel-drag-pane"
+        onPan={handlePan}
+        onPanEnd={handlePanEnd}
+      />
       <motion.div 
         className="carousel-ring"
         style={{ 
@@ -172,6 +197,7 @@ export default function CinematicCarousel({
                height={bannerHeight} 
                radius={radius} 
                segments={segments} 
+               overlay={overlays ? overlays[idx] : undefined}
              />
            </div>
          ))}
