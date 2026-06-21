@@ -202,6 +202,16 @@ export default function CinematicCarousel({
            </div>
          ))}
       </motion.div>
+      {showControls && (
+        <div className="carousel-controls" aria-label="Carousel controls">
+          <button className="control-btn" type="button" aria-label="Previous item" onClick={navLeft}>
+            <ChevronLeft size={20} />
+          </button>
+          <button className="control-btn" type="button" aria-label="Next item" onClick={navRight}>
+            <ChevronRight size={20} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

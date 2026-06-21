@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { NAV_RAIL_SECTIONS } from '../../content/sections'
-import { ScrollTrigger } from '../../lib/gsap'
 import { useScrollEngine } from '../../hooks/useScrollEngine'
 import './SectionNavRail.css'
 

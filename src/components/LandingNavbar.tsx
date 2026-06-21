@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { SECTIONS } from '../content/sections'
 import { HARDWARE_PRODUCTS } from '../content/hardwareProducts'
 import { useScrollEngine } from '../hooks/useScrollEngine'
 import './LandingNavbar.css'
@@ -8,12 +7,12 @@ import './LandingNavbar.css'
 const NAV_ITEMS = [
   { 
     label: 'Products', 
-    subItems: HARDWARE_PRODUCTS.map((p) => ({ label: p.name, href: SECTIONS.hardwareEcosystem.href }))
+    subItems: HARDWARE_PRODUCTS.map((p) => ({ label: p.name, href: p.href }))
   },
-  { label: 'Industries', href: SECTIONS.industries.href },
-  { label: 'Company', href: SECTIONS.vision.href },
-  { label: 'Careers', href: SECTIONS.footer.href },
-  { label: 'Contact', href: SECTIONS.contact.href },
+  { label: 'Industries', href: '/industries' },
+  { label: 'Company', href: '/company' },
+  { label: 'Careers', href: '/careers' },
+  { label: 'Contact', href: '/contact' },
 ]
 
 type IndicatorState = {

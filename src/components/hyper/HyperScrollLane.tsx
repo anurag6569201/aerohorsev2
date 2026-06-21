@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
+import { Link } from 'react-router-dom'
 import type { HardwareProduct } from '../../content/hardwareProducts'
 import { useScrollEngine } from '../../hooks/useScrollEngine'
 import { gsap } from '../../lib/gsap'
@@ -189,13 +190,15 @@ export default function HyperScrollLane({
       <div ref={sceneRef} className="hyper-scroll-lane__scene">
         <div ref={trackRef} className="hyper-scroll-lane__track">
           {loopCards.map((product, index) => (
-            <article
+            <Link
               key={`${product.id}-${index}`}
               ref={(node) => {
                 cardRefs.current[index] = node
               }}
               className="hyper-scroll-lane__card"
               data-cursor-image={product.imageSrc}
+              to={product.href}
+              aria-label={`Open ${product.name} product page`}
             >
               <div
                 className="hyper-scroll-lane__card-media hyper-scroll-lane__card-media--fallback"
@@ -207,7 +210,7 @@ export default function HyperScrollLane({
                 <h3 className="hyper-scroll-lane__card-title">{product.name}</h3>
                 <p className="hyper-scroll-lane__card-tagline">{product.tagline}</p>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       </div>

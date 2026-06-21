@@ -57,6 +57,7 @@ function LandingPageContent() {
   const [activeView, setActiveView] = useState<DroneViewId>('gimbal-pov')
   const [landingAutoplay, setLandingAutoplay] = useState<LandingAutoplayDirection | null>(null)
   const [landingProgress, setLandingProgress] = useState(0)
+  const [hasCompletedLanding, setHasCompletedLanding] = useState(false)
   const [heroCanvasActive, setHeroCanvasActive] = useState(true)
   const [selectedMesh, setSelectedMesh] = useState<Mesh | null>(null)
   const calloutOverlayRef = useRef<DroneCalloutOverlay | null>(null)
@@ -98,12 +99,14 @@ function LandingPageContent() {
   }, [])
 
   const handleLandingReverseStart = useCallback(() => {
+    setHasCompletedLanding(false)
     setLandingAutoplay('reverse')
   }, [])
 
   const handleLandingForwardComplete = useCallback(() => {
     setLandingAutoplay(null)
     setActiveView('front')
+    setHasCompletedLanding(true)
     scrollControlRef.current?.snapToLandingEnd()
     scrollControlRef.current?.unlockScroll()
   }, [])
@@ -111,6 +114,7 @@ function LandingPageContent() {
   const handleLandingReverseComplete = useCallback(() => {
     setLandingAutoplay(null)
     setActiveView('gimbal-pov')
+    setHasCompletedLanding(false)
     scrollControlRef.current?.unlockScroll()
   }, [])
 
@@ -182,12 +186,12 @@ function LandingPageContent() {
     }
   }, [isLoaded])
 
-  const showLandingNavbar = activeView === 'front' && landingAutoplay !== 'reverse'
+  const showLandingNavbar = hasCompletedLanding && landingAutoplay !== 'reverse'
   const showSelectionCallout = showLandingNavbar && selectedMesh !== null
   const showSectionNav = isLoaded && (showLandingNavbar || landingProgress > 0)
   const earthProgress = landingAutoplay
     ? landingProgress
-    : activeView === 'front'
+    : hasCompletedLanding
       ? 1
       : 0
 

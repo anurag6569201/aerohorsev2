@@ -55,6 +55,7 @@ type IndustriesSectionProps = {
 
 export default function IndustriesSection({ enabled = true }: IndustriesSectionProps) {
   const sectionRef = useRef<HTMLElement>(null)
+  const shouldAnimate = enabled
 
   const overlays = [...INDUSTRY_PANELS, ...INDUSTRY_PANELS].map((panel, idx) => (
     <div key={idx} style={{ position: 'absolute', bottom: '4rem', left: '50%', transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', textShadow: '0 2px 10px rgba(0,0,0,0.8)' }}>
@@ -97,7 +98,7 @@ export default function IndustriesSection({ enabled = true }: IndustriesSectionP
             segments={40} 
             carouselRadius={900}
             scale={0.9}
-            showControls={true}
+            showControls={shouldAnimate}
           />
         </div>
       </div>

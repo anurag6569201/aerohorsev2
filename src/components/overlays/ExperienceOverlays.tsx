@@ -5,7 +5,6 @@ import './ExperienceOverlays.css'
 const GRAIN_DATA_URI =
   "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
 
-const HUD_VERSION = '2.0.4'
 const MOBILE_BREAKPOINT = 768
 
 type ExperienceOverlaysProps = {
@@ -40,13 +39,9 @@ export default function ExperienceOverlays({ enabled = true }: ExperienceOverlay
     if (!enabled || !lenis || isReduced) return
 
     let frameId = 0
-    let lastFrameTime = performance.now()
-    let fps = 60
-
     const update = () => {
       const warp = warpRef.current
       const velocity = lenis.velocity
-      const scrollY = lenis.scroll
 
       if (warp) {
         const tiltX = Math.max(-5.5, Math.min(5.5, velocity * 0.009))
