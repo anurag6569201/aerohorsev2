@@ -4,7 +4,7 @@ import { gsap } from '../../lib/gsap'
 import '../HeroTypography.css'
 import './OneEcosystemSection.css'
 
-const ROOFTOP_IMAGE_SRC = '/sections/one-ecosystem-rooftop.png'
+const ROOFTOP_IMAGE_SRC = '/ecosystem.png'
 
 const ONE_ECOSYSTEM_SUBLINE =
   'Drones, pods, docks, and command — unified into a single autonomous operating layer.'
@@ -16,39 +16,48 @@ type OneEcosystemSectionProps = {
 export default function OneEcosystemSection({ enabled = true }: OneEcosystemSectionProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const mediaRef = useRef<HTMLDivElement>(null)
-  const copyRef = useRef<HTMLDivElement>(null)
+  const line1Ref = useRef<HTMLSpanElement>(null)
+  const line2Ref = useRef<HTMLSpanElement>(null)
+  const sublineRef = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => {
     if (!enabled) return
 
     const section = sectionRef.current
     const media = mediaRef.current
-    const copy = copyRef.current
-    if (!section || !media || !copy) return
+    const line1 = line1Ref.current
+    const line2 = line2Ref.current
+    const subline = sublineRef.current
+    if (!section || !media || !line1 || !line2 || !subline) return
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const cleanupFns: Array<() => void> = []
 
     if (prefersReducedMotion) {
-      gsap.set(media, { yPercent: 0 })
-      gsap.set(copy, { opacity: 1, x: 0 })
+      gsap.set(media, { scale: 1 })
+      gsap.set([line1, line2, subline], { opacity: 1, y: 0 })
     } else {
-      gsap.set(media, { yPercent: 8 })
-      gsap.set(copy, { opacity: 0.85, x: 0 })
+      gsap.set(media, { scale: 1.1 })
+      gsap.set([line1, line2, subline], { opacity: 0, y: 30 })
 
       const tween = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'top bottom',
-          end: 'bottom top',
+          start: 'top top',
+          end: '+=150%',
           scrub: 1,
+          pin: true,
           invalidateOnRefresh: true,
         },
       })
 
       tween
-        .to(media, { yPercent: -10, ease: 'none', duration: 1 }, 0)
-        .to(copy, { opacity: 1, x: 12, ease: 'none', duration: 1 }, 0)
+        .to(media, { scale: 1, ease: 'none', duration: 1 }, 0)
+        .to(
+          [line1, line2, subline],
+          { opacity: 1, y: 0, stagger: 0.2, duration: 0.5, ease: 'power2.out' },
+          0.5
+        )
 
       cleanupFns.push(() => {
         tween.scrollTrigger?.kill()
@@ -80,15 +89,17 @@ export default function OneEcosystemSection({ enabled = true }: OneEcosystemSect
       <div className="one-ecosystem__vignette" aria-hidden="true" />
 
       <div className="one-ecosystem__stage">
-        <div ref={copyRef} className="one-ecosystem__copy">
+        <div className="one-ecosystem__copy">
           <p className="hero-typography__line hero-typography__line--headline one-ecosystem__headline">
-            <span className="hero-typography__word hero-typography__word--solid">
-              One Ecosystem.
-              <br />
-              Multiple Missions.
+            <span ref={line1Ref} className="hero-typography__word hero-typography__word--solid" style={{ display: 'inline-block' }}>
+              ONE ECOSYSTEM.
+            </span>
+            <br />
+            <span ref={line2Ref} className="hero-typography__word hero-typography__word--solid" style={{ display: 'inline-block' }}>
+              MULTIPLE MISSIONS.
             </span>
           </p>
-          <p className="one-ecosystem__subline">{ONE_ECOSYSTEM_SUBLINE}</p>
+          <p ref={sublineRef} className="one-ecosystem__subline">{ONE_ECOSYSTEM_SUBLINE}</p>
         </div>
       </div>
     </section>

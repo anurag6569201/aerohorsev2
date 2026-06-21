@@ -22,9 +22,6 @@ const IndiaMap = forwardRef(({
   onStateClick,
   onPointClick,
 }, ref) => {
-  const [hoveredState, setHoveredState] = useState(null);
-  const [hoveredHotspot, setHoveredHotspot] = useState(null);
-
   return (
     <div ref={ref} style={{ width: "100vw", height: "100%" }} className="india-map-container">
       <ComposableMap
@@ -39,31 +36,31 @@ const IndiaMap = forwardRef(({
         <Geographies geography={indiaMesh}>
           {({ geographies }) =>
             geographies.map((geo) => {
-              const isHovered = hoveredState === geo.properties.id || (geo.id && hoveredState === geo.id) || (geo.properties?.name && hoveredState === geo.properties.name);
               return (
                 <Geography
                   key={geo.rsmKey}
                   geography={geo}
-                  onMouseEnter={() => setHoveredState(geo.properties.id || geo.id || geo.properties?.name)}
-                  onMouseLeave={() => setHoveredState(null)}
                   onClick={() => onStateClick?.(geo.properties)}
                   style={{
                     default: {
-                      fill: isHovered ? "#0d1526" : "#030712",
-                      stroke: isHovered ? "rgba(56, 189, 248, 0.85)" : "rgba(56, 189, 248, 0.6)", // brighter blue glowing boundary
-                      strokeWidth: isHovered ? 1.5 : 1,
+                      fill: "#030712",
+                      stroke: "rgba(56, 189, 248, 0.6)", // brighter blue glowing boundary
+                      strokeWidth: 1,
                       strokeDasharray: "2 4", // dots mesh network effect
                       outline: "none",
                     },
                     hover: {
-                      fill: "#0d1526",
-                      stroke: "rgba(56, 189, 248, 0.85)",
-                      strokeWidth: 1.5,
-                      strokeDasharray: "2 3",
+                      fill: "#030712",
+                      stroke: "rgba(56, 189, 248, 0.6)",
+                      strokeWidth: 1,
+                      strokeDasharray: "2 4",
                       outline: "none",
                     },
                     pressed: {
-                      fill: "#222",
+                      fill: "#030712",
+                      stroke: "rgba(56, 189, 248, 0.6)",
+                      strokeWidth: 1,
+                      strokeDasharray: "2 4",
                       outline: "none",
                     },
                   }}
@@ -97,14 +94,11 @@ const IndiaMap = forwardRef(({
 
         {/* --- Hotspots --- */}
         {hotspots.map((hotspot) => {
-          const isHovered = hoveredHotspot === hotspot.id;
           return (
           <Marker
             key={hotspot.id}
             coordinates={hotspot.coordinates}
             onClick={() => onPointClick?.(hotspot)}
-            onMouseEnter={() => setHoveredHotspot(hotspot.id)}
-            onMouseLeave={() => setHoveredHotspot(null)}
             className="living-network__hotspot"
           >
             <g className="living-network__hotspot-group">
@@ -144,7 +138,7 @@ const IndiaMap = forwardRef(({
                       fontWeight: 600,
                       letterSpacing: "0.08em",
                       textTransform: "uppercase",
-                      opacity: isHovered ? 1 : 0.7,
+                      opacity: 0.7,
                       transition: 'opacity 0.3s ease'
                     }}
                     className="living-network__hotspot-label"
@@ -157,7 +151,7 @@ const IndiaMap = forwardRef(({
                     <g 
                       style={{ 
                         pointerEvents: 'none',
-                        opacity: isHovered ? 1 : 0.65,
+                        opacity: 0.65,
                         transition: 'opacity 0.3s ease'
                       }}
                     >

@@ -202,7 +202,6 @@ export default function HyperScrollLane({
                 style={{ '--section-bg-image': `url(${product.imageSrc})` } as CSSProperties}
                 aria-hidden="true"
               >
-                <span className="hyper-scroll-lane__card-placeholder">{product.name}</span>
               </div>
               <div className="hyper-scroll-lane__card-body">
                 <h3 className="hyper-scroll-lane__card-title">{product.name}</h3>

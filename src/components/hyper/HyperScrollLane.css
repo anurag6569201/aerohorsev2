@@ -14,6 +14,7 @@
   transform-style: preserve-3d;
   transform-origin: center 42%;
   will-change: transform;
+  pointer-events: none;
 }
 
 .hyper-scroll-lane__track {
@@ -24,6 +25,7 @@
   justify-content: center;
   transform-style: preserve-3d;
   will-change: transform;
+  pointer-events: none;
 }
 
 .hyper-scroll-lane__card {
@@ -34,34 +36,48 @@
   margin-left: calc(clamp(14rem, 24vw, 20rem) / -2);
   margin-top: calc(clamp(20rem, 32vh, 26rem) / -2);
   height: clamp(20rem, 32vh, 26rem);
-  border: 1px solid rgba(56, 189, 248, 0.22);
-  border-radius: 1rem;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 1.25rem;
   overflow: hidden;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  background: linear-gradient(160deg, rgba(20, 30, 40, 0.6), rgba(10, 15, 20, 0.8));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.55),
-    0 0 40px rgba(56, 189, 248, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    0 24px 60px rgba(0, 0, 0, 0.7),
+    0 0 40px rgba(56, 189, 248, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
   transform-style: preserve-3d;
   backface-visibility: hidden;
   will-change: transform;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  pointer-events: auto;
+}
+
+.hyper-scroll-lane__card:hover {
+  border-color: rgba(56, 189, 248, 0.8);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.8),
+    0 0 60px rgba(56, 189, 248, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .hyper-scroll-lane__card-media {
   position: relative;
   aspect-ratio: 4 / 3;
+  padding: 20px;
   background-position: center;
   background-repeat: no-repeat;
-  background-size: cover;
+  background-size: contain;
+  background-origin: content-box;
 }
 
 .hyper-scroll-lane__card-media--fallback {
-  background-color: #020810;
+  background-color: transparent;
   background-image:
-    radial-gradient(ellipse 80% 70% at 50% 40%, rgba(56, 189, 248, 0.15) 0%, transparent 60%),
-    linear-gradient(145deg, #001828 0%, #000408 100%),
+    radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.1) 0%, transparent 60%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0) 60%, rgba(10, 15, 20, 0.9) 100%),
     var(--section-bg-image, none);
-  background-blend-mode: normal, normal, overlay;
+  background-blend-mode: normal, normal, normal;
 }
 
 .hyper-scroll-lane__card-placeholder {
@@ -87,19 +103,22 @@
 .hyper-scroll-lane__card-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #ffffff;
+  background: linear-gradient(to right, #ffffff, #88cfff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 2px 10px rgba(56, 189, 248, 0.3);
 }
 
 .hyper-scroll-lane__card-tagline {
-  margin: 0.5rem 0 0;
+  margin: 0.6rem 0 0;
   font-family: var(--font-body);
-  font-size: 0.88rem;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.75);
 }
 
 @media (max-width: 768px) {

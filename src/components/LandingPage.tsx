@@ -272,9 +272,9 @@ function LandingPageContent() {
         <InfraAwakensSection enabled={isLoaded} />
         <LivingNetworkSection enabled={isLoaded} />
         <CommandLayerSection enabled={isLoaded} />
-        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 60px #020302',zIndex:'100'}}></section>
-        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 60px #020302',zIndex:'1'}}></section>
         <HardwareEcosystemSection enabled={isLoaded} />
+                <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 60px #020302',zIndex:'100'}}></section>
+        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 60px #020302',zIndex:'1'}}></section>
         <OneEcosystemSection enabled={isLoaded} />
         <IndustriesSection enabled={isLoaded} />
         <VisionSection enabled={isLoaded} />
