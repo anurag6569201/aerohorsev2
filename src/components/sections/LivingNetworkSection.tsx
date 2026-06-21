@@ -189,7 +189,9 @@ export default function LivingNetworkSection({ enabled = true }: LivingNetworkSe
         <div className="living-network__grain" aria-hidden="true" />
 
         <div className="living-network__stage">
-          <p className="living-network__eyebrow">A Living Network</p>
+                  <h2 className="command-layer__title" style={{ position: 'relative', zIndex: 103 }}>
+          A Living Network
+        </h2>
           <p className="living-network__caption">{LIVING_NETWORK_CAPTION}</p>
         </div>
       </div>

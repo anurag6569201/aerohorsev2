@@ -323,8 +323,8 @@ export default function DroneCameraController({
       makeDefault
       enablePan={false}
       enableZoom={activeView === 'overview' && !landingAutoplay}
-      autoRotate={activeView === 'overview' && !landingAutoplay}
-      autoRotateSpeed={0.6}
+      autoRotate={(activeView === 'overview' || activeView === 'front') && !landingAutoplay}
+      autoRotateSpeed={activeView === 'front' ? 0.2 : 0.6}
     />
   )
 }

@@ -13,21 +13,30 @@ export default function SectionNavRail({ visible = true }: SectionNavRailProps) 
   const [activeId, setActiveId] = useState('')
 
   useEffect(() => {
-    const triggers = NAV_RAIL_SECTIONS.map((section) => {
-      const element = document.getElementById(section.id)
-      if (!element) return null
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id)
+          }
+        })
+      },
+      {
+        root: null,
+        rootMargin: '-40% 0px -40% 0px', // triggers when the section crosses the middle 20% of the screen
+        threshold: 0,
+      }
+    )
 
-      return ScrollTrigger.create({
-        trigger: element,
-        start: 'top 55%',
-        end: 'bottom 45%',
-        onEnter: () => setActiveId(section.id),
-        onEnterBack: () => setActiveId(section.id),
-      })
-    }).filter(Boolean)
+    NAV_RAIL_SECTIONS.forEach((section) => {
+      const element = document.getElementById(section.id)
+      if (element) {
+        observer.observe(element)
+      }
+    })
 
     return () => {
-      triggers.forEach((trigger) => trigger?.kill())
+      observer.disconnect()
     }
   }, [])
 

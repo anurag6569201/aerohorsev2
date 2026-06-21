@@ -139,6 +139,12 @@ function LandingPageContent() {
     document.documentElement.classList.toggle('is-loading', !isLoaded)
     document.body.classList.toggle('is-loading', !isLoaded)
 
+    if (isLoaded) {
+      setTimeout(() => {
+        ScrollTrigger.refresh()
+      }, 100)
+    }
+
     return () => {
       document.documentElement.classList.remove('is-loading')
       document.body.classList.remove('is-loading')
@@ -255,13 +261,12 @@ function LandingPageContent() {
 
             {isLoaded && (
               <>
-                <LandingNavbar visible={showLandingNavbar} />
                 <DroneSelectionLabel
                   overlayRef={calloutOverlayRef}
                   mesh={selectedMesh}
                   visible={showSelectionCallout}
                 />
-                {!showLandingNavbar && (
+                {showLandingNavbar && (
                   <DroneViewPicker activeView={activeView} onChange={setActiveView} />
                 )}
               </>
@@ -284,10 +289,12 @@ function LandingPageContent() {
         <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px #05060e',zIndex:'100',background:'#05060e'}}></section>
         <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 120px 80px #05060e',zIndex:'100',background:'#05060e'}}></section>
         <VisionSection enabled={isLoaded} />
-                <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px #05060e',zIndex:'100',background:'#05060e'}}></section>
-        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 120px 80px #05060e',zIndex:'100',background:'#05060e'}}></section>
+        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px #05060e',zIndex:'100',background:'#05060e'}}></section>
+        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 40px #05060e',zIndex:'100',background:'#05060e'}}></section>
+        <br /><br />
         <SiteFooter />
 
+        <LandingNavbar visible={showLandingNavbar} />
         <SectionNavRail visible={showSectionNav} />
         <ExperienceOverlays enabled={isLoaded} />
         <CustomCursor enabled={isLoaded} />

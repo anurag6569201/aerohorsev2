@@ -56,8 +56,6 @@ type IndustriesSectionProps = {
 export default function IndustriesSection({ enabled = true }: IndustriesSectionProps) {
   const sectionRef = useRef<HTMLElement>(null)
 
-  if (!enabled) return null
-
   const overlays = [...INDUSTRY_PANELS, ...INDUSTRY_PANELS].map((panel, idx) => (
     <div key={idx} style={{ position: 'absolute', bottom: '4rem', left: '50%', transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', textShadow: '0 2px 10px rgba(0,0,0,0.8)' }}>
       <div style={{ width: '4rem', height: '4rem', color: 'rgba(255,255,255,0.9)' }}>

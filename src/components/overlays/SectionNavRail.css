@@ -2,7 +2,7 @@
   position: fixed;
   top: 50%;
   right: clamp(0.75rem, 2vw, 1.5rem);
-  z-index: 40;
+  z-index: 140;
   transform: translateY(-50%);
   pointer-events: none;
 }

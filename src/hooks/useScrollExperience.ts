@@ -84,20 +84,6 @@ export function useScrollExperience({
     const landingEase = (t: number) =>
       t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
 
-    const startLandingReverseAutoplay = () => {
-      if (isScrollLockedRef.current) return
-
-      isScrollLockedRef.current = true
-      stop()
-
-      scrollTo(scrollDistance, {
-        duration: LANDING_AUTOPLAY_DURATION,
-        easing: landingEase,
-      })
-
-      onLandingReverseStartRef.current?.()
-    }
-
     const startLandingForwardAutoplay = () => {
       if (isScrollLockedRef.current) return
 
@@ -108,6 +94,11 @@ export function useScrollExperience({
         duration: LANDING_AUTOPLAY_DURATION,
         easing: landingEase,
       })
+
+      // Set hasPassedLanding after the autoplay finishes
+      setTimeout(() => {
+        hasPassedLanding = true
+      }, LANDING_AUTOPLAY_DURATION * 1000 + 50)
 
       onVideoScrollCompleteRef.current?.()
     }
@@ -141,10 +132,21 @@ export function useScrollExperience({
           }
         },
         onEnterBack: () => {
-          startLandingReverseAutoplay()
+          // Prevent reverse autoplay
+          // startLandingReverseAutoplay()
         },
       },
     })
+
+    let hasPassedLanding = lenis.scroll >= landingEndScroll
+
+    const onScrollClamp = ({ scroll }: any) => {
+      if (hasPassedLanding && scroll < landingEndScroll && !isScrollLockedRef.current) {
+        scrollTo(landingEndScroll, { immediate: true })
+      }
+    }
+
+    lenis.on('scroll', onScrollClamp)
 
     const refresh = () => ScrollTrigger.refresh()
     refresh()
@@ -157,6 +159,7 @@ export function useScrollExperience({
       videoTween.scrollTrigger?.kill()
       videoTween.kill()
       pinTrigger.kill()
+      lenis.off('scroll', onScrollClamp)
     }
   }, [
     enabled,

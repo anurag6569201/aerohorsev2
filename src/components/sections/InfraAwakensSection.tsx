@@ -203,7 +203,7 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
         <div className="infra-section__stage">
           <div ref={introRef} className="infra-section__copy infra-section__copy--intro">
             <div className="infra-section__accent infra-section__reveal" aria-hidden="true" />
-            <p className="hero-typography__line hero-typography__line--sub infra-section__reveal">
+            <p className="hero-typography__line hero-typography__line--headline infra-section__reveal">
               <span className="hero-typography__word hero-typography__word--outline">
                 Building India&apos;s
               </span>
@@ -221,7 +221,7 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
             <p className="hero-typography__line hero-typography__line--headline infra-section__reveal">
               <span className="hero-typography__word hero-typography__word--solid">Infrastructure</span>
             </p>
-            <p className="hero-typography__line hero-typography__line--sub infra-section__reveal">
+            <p className="hero-typography__line hero-typography__line--headline infra-section__reveal">
               <span className="hero-typography__word hero-typography__word--outline">
                 Was once physical
               </span>
@@ -232,7 +232,7 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
             <p className="hero-typography__line hero-typography__line--headline infra-section__reveal">
               <span className="hero-typography__word hero-typography__word--solid">Then digital</span>
             </p>
-            <p className="hero-typography__line hero-typography__line--sub infra-section__reveal">
+            <p className="hero-typography__line hero-typography__line--headline infra-section__reveal">
               <span className="hero-typography__word hero-typography__word--outline">Next</span>
             </p>
 

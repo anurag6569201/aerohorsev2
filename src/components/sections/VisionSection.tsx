@@ -37,7 +37,7 @@ export default function VisionSection({ enabled = true }: VisionSectionProps) {
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: '+=150%',
+          end: '+=250%',
           pin: true,
           scrub: 1,
           invalidateOnRefresh: true,
@@ -68,6 +68,16 @@ export default function VisionSection({ enabled = true }: VisionSectionProps) {
           ease: 'power3.out',
         },
         0.7
+      )
+
+      tl.to(
+        copy,
+        {
+          y: '-20vh',
+          duration: 1.2,
+          ease: 'power2.inOut',
+        },
+        '>+0.5'
       )
 
       cleanupFns.push(() => {

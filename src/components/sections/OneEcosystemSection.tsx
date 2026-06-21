@@ -92,11 +92,11 @@ export default function OneEcosystemSection({ enabled = true }: OneEcosystemSect
         <div className="one-ecosystem__copy">
           <p className="hero-typography__line hero-typography__line--headline one-ecosystem__headline">
             <span ref={line1Ref} className="hero-typography__word hero-typography__word--solid" style={{ display: 'inline-block' }}>
-              ONE ECOSYSTEM.
+              ONE ECOSYSTEM
             </span>
             <br />
             <span ref={line2Ref} className="hero-typography__word hero-typography__word--solid" style={{ display: 'inline-block' }}>
-              MULTIPLE MISSIONS.
+              MULTIPLE MISSIONS
             </span>
           </p>
           <p ref={sublineRef} className="one-ecosystem__subline">{ONE_ECOSYSTEM_SUBLINE}</p>
