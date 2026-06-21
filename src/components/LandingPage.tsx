@@ -114,6 +114,18 @@ function LandingPageContent() {
     scrollControlRef.current?.unlockScroll()
   }, [])
 
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+
+    if (video.readyState >= 1) { // HAVE_METADATA
+      handleVideoMetadata()
+    }
+    if (video.readyState >= 3) { // HAVE_FUTURE_DATA
+      handleVideoReady()
+    }
+  }, [handleVideoMetadata, handleVideoReady])
+
   useScrollExperience({
     enabled: isLoaded && landingScrollDistance > 0,
     scrollDistance,
@@ -291,7 +303,6 @@ function LandingPageContent() {
         <VisionSection enabled={isLoaded} />
         <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px #05060e',zIndex:'100',background:'#05060e'}}></section>
         <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 40px #05060e',zIndex:'100',background:'#05060e'}}></section>
-        <br /><br />
         <SiteFooter />
 
         <LandingNavbar visible={showLandingNavbar} />

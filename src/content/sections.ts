@@ -63,25 +63,24 @@ export const SECTIONS = {
     shortLabel: 'Vision',
     navLabel: 'Vision',
   },
-  footer: {
-    id: 'footer',
-    href: '#footer',
-    number: '09',
-    shortLabel: 'Footer',
-    navLabel: 'Footer',
-  },
   contact: {
     id: 'contact',
-    href: '#contact',
+    href: '/contact',
     number: '09',
     shortLabel: 'Contact',
     navLabel: 'Contact',
+  },
+  footer: {
+    id: 'footer',
+    href: '#footer',
+    number: '10',
+    shortLabel: 'Footer',
+    navLabel: 'Footer',
   },
 } as const satisfies Record<string, SectionDefinition>
 
 export type SectionKey = keyof typeof SECTIONS
 
-/** Sections shown in the side nav rail (excludes hero). */
 export const NAV_RAIL_SECTIONS: SectionDefinition[] = [
   SECTIONS.infraAwakens,
   SECTIONS.livingNetwork,
@@ -90,4 +89,5 @@ export const NAV_RAIL_SECTIONS: SectionDefinition[] = [
   SECTIONS.oneEcosystem,
   SECTIONS.industries,
   SECTIONS.vision,
+  SECTIONS.contact,
 ]

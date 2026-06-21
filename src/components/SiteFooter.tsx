@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { SECTIONS } from '../content/sections'
 import './SiteFooter.css'
 
@@ -13,17 +14,17 @@ export default function SiteFooter() {
   return (
     <footer className="site-footer" id={SECTIONS.footer.id}>
       <div className="site-footer__inner">
-        <a className="site-footer__brand" href="/" aria-label="Aerohorse Technologies home">
+        <Link className="site-footer__brand" to="/" aria-label="Aerohorse Technologies home">
           <img className="site-footer__logo" src="/navbar_logo.png" alt="" loading="lazy" decoding="async" />
-        </a>
+        </Link>
 
         <div className="site-footer__center">
           <p className="site-footer__tagline">
             Building India&apos;s autonomous infrastructure layer.
           </p>
-          <a className="site-footer__cta" href={SECTIONS.contact.href}>
+          <Link className="site-footer__cta" to={SECTIONS.contact.href}>
             Get in Touch
-          </a>
+          </Link>
         </div>
 
         <div className="site-footer__end" id={SECTIONS.contact.id}>
