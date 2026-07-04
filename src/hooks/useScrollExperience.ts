@@ -3,6 +3,8 @@ import { gsap, ScrollTrigger } from '../lib/gsap'
 import { useScrollEngine } from './useScrollEngine'
 
 export const LANDING_AUTOPLAY_DURATION = 6.5
+export const SCROLL_PIXELS_PER_SECOND = 1300
+export const VIDEO_PLAYBACK_RATE = 1.6
 
 type UseScrollExperienceOptions = {
   enabled: boolean
@@ -33,6 +35,9 @@ export function useScrollExperience({
   const onVideoScrollCompleteRef = useRef(onVideoScrollComplete)
   const onLandingReverseStartRef = useRef(onLandingReverseStart)
   const isScrollLockedRef = useRef(isScrollLocked)
+  const hasVideoAutoplayStartedRef = useRef(false)
+  const hasLandingForwardStartedRef = useRef(false)
+  const videoAutoplayTweenRef = useRef<gsap.core.Tween | null>(null)
 
   useEffect(() => {
     onVideoScrollCompleteRef.current = onVideoScrollComplete
@@ -40,15 +45,16 @@ export function useScrollExperience({
   }, [onLandingReverseStart, onVideoScrollComplete])
 
   useEffect(() => {
-    isScrollLockedRef.current = isScrollLocked
     if (!lenis) return
 
-    if (isScrollLocked) {
+    if (isScrollLocked || isScrollLockedRef.current) {
+      if (isScrollLocked) {
+        isScrollLockedRef.current = true
+      }
       stop()
       return
     }
 
-    isScrollLockedRef.current = false
     start()
   }, [isScrollLocked, lenis, start, stop])
 
@@ -84,15 +90,56 @@ export function useScrollExperience({
     const landingEase = (t: number) =>
       t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
 
-    const startLandingForwardAutoplay = () => {
-      if (isScrollLockedRef.current) return
+    const detachUserScrollListeners = () => {
+      window.removeEventListener('wheel', onUserScrollIntent)
+      window.removeEventListener('touchstart', onUserScrollIntent)
+    }
 
+    const cancelVideoAutoplay = () => {
+      videoAutoplayTweenRef.current?.kill()
+      videoAutoplayTweenRef.current = null
+      detachUserScrollListeners()
+    }
+
+    const onUserScrollIntent = () => {
+      cancelVideoAutoplay()
+    }
+
+    const startVideoAutoplay = () => {
+      if (hasVideoAutoplayStartedRef.current) return
+
+      hasVideoAutoplayStartedRef.current = true
+      start()
+
+      window.addEventListener('wheel', onUserScrollIntent, { passive: true })
+      window.addEventListener('touchstart', onUserScrollIntent, { passive: true })
+
+      const autoScroll = { y: lenis.scroll }
+      videoAutoplayTweenRef.current = gsap.to(autoScroll, {
+        y: scrollDistance,
+        duration: scrollDistance / SCROLL_PIXELS_PER_SECOND,
+        ease: 'none',
+        onUpdate: () => {
+          scrollTo(autoScroll.y, { immediate: true, force: true })
+        },
+        onComplete: () => {
+          videoAutoplayTweenRef.current = null
+          detachUserScrollListeners()
+        },
+      })
+    }
+
+    const startLandingForwardAutoplay = () => {
+      if (hasLandingForwardStartedRef.current) return
+
+      hasLandingForwardStartedRef.current = true
       isScrollLockedRef.current = true
       stop()
 
       scrollTo(scrollDistance + landingScrollDistance, {
         duration: LANDING_AUTOPLAY_DURATION,
         easing: landingEase,
+        force: true,
       })
 
       // Set hasPassedLanding after the autoplay finishes
@@ -150,9 +197,16 @@ export function useScrollExperience({
 
     const refresh = () => ScrollTrigger.refresh()
     refresh()
-    requestAnimationFrame(refresh)
+    const autoplayTimer = window.setTimeout(() => {
+      refresh()
+      lenis.resize()
+      startVideoAutoplay()
+    }, 150)
 
     return () => {
+      window.clearTimeout(autoplayTimer)
+      detachUserScrollListeners()
+      cancelVideoAutoplay()
       if (scrollControlRef) {
         scrollControlRef.current = null
       }

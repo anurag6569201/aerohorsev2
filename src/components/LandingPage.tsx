@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties 
 import { Canvas } from '@react-three/fiber'
 import type { Group, Mesh } from 'three'
 import { SECTIONS } from '../content/sections'
-import { useScrollExperience } from '../hooks/useScrollExperience'
+import { useScrollExperience, SCROLL_PIXELS_PER_SECOND, VIDEO_PLAYBACK_RATE } from '../hooks/useScrollExperience'
 import type { DroneViewId } from '../lib/computeDroneCameraViews'
 import type { DroneCalloutOverlay } from '../lib/droneCalloutLayout'
 import { ScrollTrigger } from '../lib/gsap'
@@ -30,9 +30,6 @@ import LandingNavbar from './LandingNavbar'
 import Loader from './Loader'
 import SiteFooter from './SiteFooter'
 import './LandingPage.css'
-
-const SCROLL_PIXELS_PER_SECOND = 1300
-const VIDEO_PLAYBACK_RATE = 1.5
 
 export default function LandingPage() {
   return (
