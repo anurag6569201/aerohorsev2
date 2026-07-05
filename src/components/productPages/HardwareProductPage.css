@@ -862,6 +862,41 @@
   }
 }
 
+@media (max-width: 480px) {
+  .hardware-product-hero {
+    padding-inline: 1rem;
+  }
+
+  .hardware-product-title {
+    font-size: clamp(2.6rem, 17vw, 4.2rem);
+  }
+
+  .hardware-product-hero__actions .hardware-product-button {
+    flex: 1 1 100%;
+  }
+
+  .hardware-product-command,
+  .hardware-product-lab,
+  .hardware-product-control,
+  .hardware-product-capabilities,
+  .hardware-product-workflow,
+  .hardware-product-cta {
+    width: min(100% - 1.5rem, 1380px);
+  }
+
+  .hardware-product-stat strong {
+    font-size: clamp(1.6rem, 8vw, 2.2rem);
+  }
+
+  .hardware-product-mode__ring {
+    width: 10rem;
+  }
+
+  .hardware-product-mode__ring--two {
+    width: 15rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hardware-product-page *,
   .hardware-product-page *::before,

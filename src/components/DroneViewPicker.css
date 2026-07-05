@@ -55,3 +55,11 @@
     height: 2.1rem;
   }
 }
+
+/* 44px minimum touch targets on touch devices */
+@media (pointer: coarse) {
+  .drone-view-picker__button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}

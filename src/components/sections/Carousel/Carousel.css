@@ -108,3 +108,15 @@
   bottom: -100px;
   pointer-events: auto;
 }
+
+@media (max-width: 900px) {
+  .carousel-wrapper {
+    top: clamp(-400px, -34vh, -160px);
+    bottom: -60px;
+  }
+
+  .carousel-controls {
+    bottom: 1.25rem;
+    right: 1.25rem;
+  }
+}

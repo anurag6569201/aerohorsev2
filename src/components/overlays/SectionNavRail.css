@@ -96,10 +96,31 @@
 @media (max-width: 900px) {
   .section-nav-rail {
     right: 0.5rem;
+    right: calc(0.5rem + env(safe-area-inset-right));
   }
 
   .section-nav-rail__label {
     display: none;
+  }
+}
+
+/* Roomier hit areas on touch devices */
+@media (pointer: coarse) {
+  .section-nav-rail__button {
+    padding: 0.5rem;
+  }
+}
+
+/* Very short landscape phones: the rail would overlap content */
+@media (max-height: 420px) {
+  .section-nav-rail__list {
+    gap: 0.15rem;
+  }
+
+  .section-nav-rail__number {
+    width: 1.35rem;
+    height: 1.35rem;
+    font-size: 0.5rem;
   }
 }
 

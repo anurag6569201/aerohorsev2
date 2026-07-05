@@ -18,6 +18,19 @@ type IndicatorState = {
   ready: boolean
 }
 
+// The dropdown menu is centered via translateX(-50%) and is at least 200px
+// wide (see CSS min-width). Keep its center far enough from both viewport
+// edges that the menu always stays fully on-screen.
+const DROPDOWN_MIN_WIDTH = 200
+const DROPDOWN_GUTTER = 12
+
+function clampDropdownLeft(center: number) {
+  const half = DROPDOWN_MIN_WIDTH / 2
+  const min = half + DROPDOWN_GUTTER
+  const max = window.innerWidth - half - DROPDOWN_GUTTER
+  return Math.min(Math.max(center, min), Math.max(min, max))
+}
+
 type LandingNavbarProps = {
   visible: boolean
 }
@@ -65,8 +78,12 @@ export default function LandingNavbar({ visible }: LandingNavbarProps) {
       const link = linkRefs.current[openDropdownIndex]
       if (link) {
         const linkRect = link.getBoundingClientRect()
-        // Position it in the center of the link, nicely below it
-        setDropdownPos({ left: linkRect.left + linkRect.width / 2, top: linkRect.bottom + 16 })
+        // Position it in the center of the link, nicely below it —
+        // clamped so the menu never overflows the viewport on small screens.
+        setDropdownPos({
+          left: clampDropdownLeft(linkRect.left + linkRect.width / 2),
+          top: linkRect.bottom + 16,
+        })
       }
     }
   }, [openDropdownIndex])
@@ -123,7 +140,10 @@ export default function LandingNavbar({ visible }: LandingNavbarProps) {
         const link = linkRefs.current[openDropdownIndex]
         if (link) {
           const linkRect = link.getBoundingClientRect()
-          setDropdownPos({ left: linkRect.left + linkRect.width / 2, top: linkRect.bottom + 16 })
+          setDropdownPos({
+            left: clampDropdownLeft(linkRect.left + linkRect.width / 2),
+            top: linkRect.bottom + 16,
+          })
         }
       }
     }

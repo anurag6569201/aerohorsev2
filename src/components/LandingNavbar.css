@@ -200,3 +200,38 @@
     font-size: 0.8rem;
   }
 }
+
+@media (max-width: 480px) {
+  .landing-header {
+    top: 0.75rem;
+    padding: 0 0.75rem;
+    padding-left: calc(0.75rem + env(safe-area-inset-left));
+    padding-right: calc(0.75rem + env(safe-area-inset-right));
+    justify-content: flex-end;
+  }
+
+  .landing-header__brand {
+    left: 0.75rem;
+  }
+
+  .landing-header__logo {
+    height: 1.6rem;
+    padding-top: 0;
+  }
+
+  .landing-navbar__dropdown-menu {
+    min-width: min(200px, calc(100vw - 1.5rem));
+    max-width: calc(100vw - 1.5rem);
+  }
+}
+
+/* Comfortable touch targets on touch devices */
+@media (pointer: coarse) {
+  .landing-navbar__link {
+    min-height: 2.75rem;
+  }
+
+  .landing-navbar__dropdown-link {
+    padding: 0.75rem 0.85rem;
+  }
+}

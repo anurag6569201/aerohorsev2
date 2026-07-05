@@ -1,8 +1,41 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, animate, useSpring, useScroll, useMotionValueEvent } from 'framer-motion';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
 
 import "./Carousel.css";
+
+/**
+ * Scales the fixed-pixel 3D carousel geometry down on smaller viewports
+ * and reduces segment count on narrow / coarse-pointer devices so the
+ * ring never overflows phones and stays cheap to composite.
+ */
+const CAROUSEL_DESIGN_WIDTH = 1440;
+
+function useCarouselViewport(designWidth = CAROUSEL_DESIGN_WIDTH) {
+  const [state, setState] = useState(() => ({
+    scale: 1,
+    isCompact: false,
+  }));
+
+  useEffect(() => {
+    const update = () => {
+      const vw = window.innerWidth;
+      setState({
+        scale: Math.min(1, vw / designWidth),
+        isCompact: vw <= 768,
+      });
+    };
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('orientationchange', update);
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('orientationchange', update);
+    };
+  }, [designWidth]);
+
+  return state;
+}
 
 export const CurvedBanner = ({ 
   src, 
@@ -111,6 +144,9 @@ export default function CinematicCarousel({
 }) {
   const rotation = useMotionValue(0);
   const smoothRotation = useSpring(rotation, { stiffness: 60, damping: 20, mass: 1 });
+  const { scale: viewportScale, isCompact } = useCarouselViewport();
+  const effectiveScale = scale * viewportScale;
+  const effectiveSegments = isCompact ? Math.max(12, Math.round(segments / 2)) : segments;
 
   const handlePan = (_: any, info: any) => {
     rotation.set(rotation.get() + info.delta.x * 0.2);
@@ -176,10 +212,10 @@ export default function CinematicCarousel({
       />
       <motion.div 
         className="carousel-ring"
-        style={{ 
-          rotateY: smoothRotation, 
-          scale: scale, 
-          transformStyle: "preserve-3d" 
+        style={{
+          rotateY: smoothRotation,
+          scale: effectiveScale,
+          transformStyle: "preserve-3d"
         }}
       >
          {images.map((src, idx) => (
@@ -193,15 +229,26 @@ export default function CinematicCarousel({
            >
              <CurvedBanner 
                src={src} 
-               totalWidth={totalWidth} 
-               height={bannerHeight} 
-               radius={radius} 
-               segments={segments} 
+               totalWidth={totalWidth}
+               height={bannerHeight}
+               radius={radius}
+               segments={effectiveSegments}
                overlay={overlays ? overlays[idx] : undefined}
              />
            </div>
          ))}
       </motion.div>
+
+      {showControls && (
+        <div className="carousel-controls">
+          <button type="button" className="control-btn" onClick={navLeft} aria-label="Previous">
+            <ChevronLeft size={20} />
+          </button>
+          <button type="button" className="control-btn" onClick={navRight} aria-label="Next">
+            <ChevronRight size={20} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

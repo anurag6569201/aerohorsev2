@@ -162,6 +162,11 @@
 }
 
 @media (max-width: 900px) {
+  .command-layer__man {
+    height: 88vh;
+    bottom: -26vh;
+  }
+
   .command-layer__features {
     flex-wrap: wrap;
     max-width: 36rem;
@@ -176,6 +181,20 @@
 }
 
 @media (max-width: 520px) {
+  .command-layer__man {
+    height: 72vh;
+    bottom: -18vh;
+  }
+
+  .command-layer__title {
+    font-size: clamp(1.6rem, 8.5vw, 2.4rem);
+  }
+
+  .command-layer__subtitle {
+    font-size: clamp(0.7rem, 3vw, 0.85rem);
+    letter-spacing: 0.08em;
+  }
+
   .command-layer__features {
     flex-direction: column;
   }

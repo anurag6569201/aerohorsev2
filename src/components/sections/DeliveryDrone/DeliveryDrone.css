@@ -2001,4 +2001,28 @@
   .delivery-button {
     min-width: min(100%, 12rem);
   }
+
+  .delivery-spec-console__airframe {
+    height: clamp(240px, 62vw, 430px);
+  }
+
+  .delivery-mission-display__ring--1 {
+    width: min(250px, 66vw);
+    height: min(250px, 66vw);
+  }
+
+  .delivery-mission-display__ring--2 {
+    width: min(380px, 92vw);
+    height: min(380px, 92vw);
+  }
+
+  .delivery-mission-display__status {
+    position: static;
+    margin-top: 1rem;
+    align-self: center;
+  }
+
+  .delivery-mission-tab span {
+    font-size: 1.1rem;
+  }
 }
