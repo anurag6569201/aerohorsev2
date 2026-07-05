@@ -48,13 +48,13 @@
   flex-direction: column;
 }
 
-/* Dark overlay + purple tint on top of bg image */
+/* Dark overlay + blue tint on top of bg image */
 .contact-sticky::before {
   content: '';
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 70% 50% at 50% 55%, rgba(168, 85, 247, 0.12) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 50% at 50% 55%, rgba(43, 200, 255, 0.12) 0%, transparent 65%),
     rgba(0, 0, 0, 0.45);
   pointer-events: none;
   z-index: 0;
@@ -87,7 +87,7 @@
   font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: rgba(168, 85, 247, 0.85);
+  color: rgba(43, 200, 255, 0.85);
   transition: opacity 0.35s ease;
 }
 
@@ -101,7 +101,7 @@
   text-transform: uppercase;
   color: #fff;
   text-align: center;
-  text-shadow: 0 0 80px rgba(168, 85, 247, 0.22);
+  text-shadow: 0 0 80px rgba(43, 200, 255, 0.22);
 }
 
 .contact-subtitle {
@@ -206,7 +206,7 @@
 }
 
 .required {
-  color: rgba(168, 85, 247, 0.95);
+  color: rgba(43, 200, 255, 0.95);
   margin-left: 0.2rem;
 }
 
@@ -255,9 +255,9 @@
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-  border-color: rgba(168, 85, 247, 0.55);
-  background: rgba(168, 85, 247, 0.055);
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.07);
+  border-color: rgba(43, 200, 255, 0.55);
+  background: rgba(43, 200, 255, 0.055);
+  box-shadow: 0 0 0 3px rgba(43, 200, 255, 0.07);
 }
 
 .form-group textarea {
@@ -329,13 +329,13 @@
 }
 
 .contact-progress-dot.active {
-  background: rgba(168, 85, 247, 0.4);
-  border-color: rgba(168, 85, 247, 0.55);
+  background: rgba(43, 200, 255, 0.4);
+  border-color: rgba(43, 200, 255, 0.55);
 }
 
 .contact-progress-dot.current {
-  background: rgba(168, 85, 247, 1);
-  border-color: rgba(168, 85, 247, 1);
+  background: rgba(43, 200, 255, 1);
+  border-color: rgba(43, 200, 255, 1);
   transform: scale(1.8);
 }
 
@@ -365,7 +365,7 @@
 .scroll-arrow {
   width: 1px;
   height: 26px;
-  background: linear-gradient(to bottom, transparent, rgba(168, 85, 247, 0.9));
+  background: linear-gradient(to bottom, transparent, rgba(43, 200, 255, 0.9));
   animation: scrollArrow 1.8s ease-in-out infinite;
 }
 

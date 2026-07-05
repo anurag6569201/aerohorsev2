@@ -202,7 +202,6 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
 
         <div className="infra-section__stage">
           <div ref={introRef} className="infra-section__copy infra-section__copy--intro">
-            <div className="infra-section__accent infra-section__reveal" aria-hidden="true" />
             <p className="hero-typography__line hero-typography__line--headline infra-section__reveal">
               <span className="hero-typography__word hero-typography__word--outline">
                 Building India&apos;s

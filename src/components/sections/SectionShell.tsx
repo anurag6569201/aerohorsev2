@@ -6,7 +6,7 @@ type SectionShellProps = {
   section: SectionDefinition
   children: ReactNode
   className?: string
-  variant?: 'default' | 'dark' | 'purple' | 'blue'
+  variant?: 'default' | 'dark' | 'blue'
   minHeight?: boolean
 }
 

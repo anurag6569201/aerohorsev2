@@ -3,7 +3,7 @@ import LandingPage from './components/LandingPage'
 import ContactPage from './pages/ContactPage'
 import DeliveryDronePage from './pages/DeliveryDronePage'
 import HardwareProductPage from './components/productPages/HardwareProductPage'
-import NavbarStoryPage from './components/navbarPages/NavbarStoryPage'
+import './Global.css'
 
 function App() {
   return (
@@ -16,9 +16,6 @@ function App() {
       <Route path="/beach-safety-drone" element={<HardwareProductPage productId="beach-safety-drone" />} />
       <Route path="/delivery-pod" element={<HardwareProductPage productId="delivery-pod" />} />
       <Route path="/skydock" element={<HardwareProductPage productId="skydock" />} />
-      <Route path="/industries" element={<NavbarStoryPage pageId="industries" />} />
-      <Route path="/company" element={<NavbarStoryPage pageId="company" />} />
-      <Route path="/careers" element={<NavbarStoryPage pageId="careers" />} />
     </Routes>
   )
 }

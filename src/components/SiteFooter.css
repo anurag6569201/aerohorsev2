@@ -37,7 +37,7 @@
   align-items: center;
   justify-content: center;
   padding: 0.65rem 1.35rem;
-  border: 1px solid rgba(168, 85, 247, 0.45);
+  border: 1px solid rgba(43, 200, 255, 0.48);
   border-radius: 999px;
   font-family: var(--font-display);
   font-size: 0.68rem;
@@ -46,7 +46,7 @@
   text-transform: uppercase;
   text-decoration: none;
   color: #ffffff;
-  background: rgba(168, 85, 247, 0.12);
+  background: rgba(43, 200, 255, 0.14);
   transition:
     background 0.2s ease,
     border-color 0.2s ease;
@@ -54,8 +54,8 @@
 
 .site-footer__cta:hover,
 .site-footer__cta:focus-visible {
-  background: rgba(168, 85, 247, 0.22);
-  border-color: rgba(168, 85, 247, 0.7);
+  background: rgba(43, 200, 255, 0.24);
+  border-color: rgba(43, 200, 255, 0.72);
   outline: none;
 }
 
@@ -108,7 +108,7 @@
 
 .site-footer__social-link:hover,
 .site-footer__social-link:focus-visible {
-  color: rgba(168, 85, 247, 0.9);
+  color: rgba(43, 200, 255, 0.92);
   outline: none;
 }
 

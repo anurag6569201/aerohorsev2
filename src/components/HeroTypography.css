@@ -1,5 +1,5 @@
 .hero-typography {
-  --hero-accent-purple: #a855f7;
+  --hero-accent-blue: #2bc8ff;
   --hero-top-offset: calc(-50vh + clamp(5rem, 13.5vh, 4rem));
   --hero-bottom-offset: clamp(7rem, 14vh, 10rem);
 
@@ -123,10 +123,10 @@
   height: clamp(0.48rem, 1vw, 0.8rem);
   margin-left: 0.18em;
   border-radius: 50%;
-  background: var(--hero-accent-purple);
+  background: var(--hero-accent-blue);
   box-shadow:
-    0 0 12px rgba(168, 85, 247, 1),
-    0 0 24px rgba(168, 85, 247, 0.65);
+    0 0 12px rgba(43, 200, 255, 1),
+    0 0 24px rgba(43, 200, 255, 0.65);
   vertical-align: middle;
   transform: translateY(-0.06em);
 }
@@ -139,9 +139,9 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(168, 85, 247, 0.1) 22%,
-    rgba(168, 85, 247, 0.88) 50%,
-    rgba(168, 85, 247, 0.1) 78%,
+    rgba(43, 200, 255, 0.1) 22%,
+    rgba(43, 200, 255, 0.88) 50%,
+    rgba(43, 200, 255, 0.1) 78%,
     transparent 100%
   );
 }
@@ -154,11 +154,11 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--hero-accent-purple);
+  background: var(--hero-accent-blue);
   box-shadow:
-    0 0 14px rgba(168, 85, 247, 1),
-    0 0 28px rgba(168, 85, 247, 0.65),
-    0 0 48px rgba(168, 85, 247, 0.3);
+    0 0 14px rgba(43, 200, 255, 1),
+    0 0 28px rgba(43, 200, 255, 0.65),
+    0 0 48px rgba(43, 200, 255, 0.3);
   transform: translate(-50%, -50%);
 }
 

@@ -9,9 +9,6 @@ const NAV_ITEMS = [
     label: 'Products', 
     subItems: HARDWARE_PRODUCTS.map((p) => ({ label: p.name, href: p.href }))
   },
-  { label: 'Industries', href: '/industries' },
-  { label: 'Company', href: '/company' },
-  { label: 'Careers', href: '/careers' },
   { label: 'Contact', href: '/contact' },
 ]
 

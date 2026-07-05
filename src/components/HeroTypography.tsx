@@ -11,10 +11,6 @@ export default function HeroTypography({ visible }: HeroTypographyProps) {
       aria-hidden={!visible}
     >
       <div className="hero-typography__block hero-typography__block--top">
-        <div
-          className="hero-typography__accent hero-typography__reveal hero-typography__reveal--1"
-          aria-hidden="true"
-        />
         <p className="hero-typography__line hero-typography__line--headline hero-typography__reveal hero-typography__reveal--2">
           <span className="hero-typography__word hero-typography__word--outline">THE </span>
           <span className="hero-typography__word hero-typography__word--solid">FUTURE</span>
@@ -30,10 +26,6 @@ export default function HeroTypography({ visible }: HeroTypographyProps) {
             NERVOUS SYSTEM
           </span>
         </p>
-        <div
-          className="hero-typography__accent hero-typography__reveal hero-typography__reveal--5"
-          aria-hidden="true"
-        />
       </div>
     </div>
   )

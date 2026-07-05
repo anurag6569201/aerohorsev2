@@ -84,9 +84,9 @@
 }
 
 .section-nav-rail__button--active .section-nav-rail__number {
-  border-color: rgba(168, 85, 247, 0.85);
+  border-color: rgba(43, 200, 255, 0.88);
   color: #ffffff;
-  box-shadow: 0 0 16px rgba(168, 85, 247, 0.35);
+  box-shadow: 0 0 16px rgba(43, 200, 255, 0.38);
 }
 
 .section-nav-rail__button--active .section-nav-rail__label {

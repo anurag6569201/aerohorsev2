@@ -5,6 +5,7 @@
   --font-body: 'DM Sans', system-ui, sans-serif;
   --font-display: 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --scrollbar-size: 10px;
 }
 
 *,
@@ -24,6 +25,28 @@ html.lenis {
 
 html {
   scroll-behavior: auto;
+  scrollbar-color: #06314c #000000;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+  background: #000000;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #06314c;
+  border: 2px solid #000000;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0a4d73;
 }
 
 body.is-loading {

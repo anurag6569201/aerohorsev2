@@ -11,7 +11,7 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 70% 50% at 20% 60%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse 70% 50% at 20% 60%, rgba(43, 200, 255, 0.08) 0%, transparent 50%),
     linear-gradient(160deg, #000000 0%, #0a0a0f 50%, #000000 100%);
   pointer-events: none;
 }
@@ -35,7 +35,7 @@
   font-weight: 700;
   letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: rgba(168, 85, 247, 0.75);
+  color: rgba(43, 200, 255, 0.75);
 }
 
 .industries__title {
@@ -82,8 +82,8 @@
   z-index: 0;
   background: linear-gradient(
     115deg,
-    rgba(168, 85, 247, 0.18) 0%,
-    rgba(168, 85, 247, 0.06) 42%,
+    rgba(43, 200, 255, 0.18) 0%,
+    rgba(43, 200, 255, 0.06) 42%,
     transparent 72%
   );
   pointer-events: none;
@@ -97,9 +97,9 @@
 }
 
 .industries__panel--active {
-  border-color: rgba(168, 85, 247, 0.45);
-  background: linear-gradient(145deg, rgba(168, 85, 247, 0.1), rgba(255, 255, 255, 0.02));
-  box-shadow: 0 0 32px rgba(168, 85, 247, 0.12);
+  border-color: rgba(43, 200, 255, 0.45);
+  background: linear-gradient(145deg, rgba(43, 200, 255, 0.1), rgba(255, 255, 255, 0.02));
+  box-shadow: 0 0 32px rgba(43, 200, 255, 0.12);
 }
 
 .industries__panel-icon {
@@ -107,7 +107,7 @@
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
-  color: rgba(168, 85, 247, 0.85);
+  color: rgba(43, 200, 255, 0.85);
 }
 
 .industries__panel-icon svg {
@@ -140,13 +140,13 @@
 .industries__panel-arrow {
   font-family: var(--font-display);
   font-size: 1.1rem;
-  color: rgba(168, 85, 247, 0.7);
+  color: rgba(43, 200, 255, 0.7);
   transition: transform 0.35s ease;
 }
 
 .industries__panel--active .industries__panel-arrow {
   transform: translateX(4px);
-  color: rgba(168, 85, 247, 1);
+  color: rgba(43, 200, 255, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

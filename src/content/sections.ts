@@ -89,5 +89,4 @@ export const NAV_RAIL_SECTIONS: SectionDefinition[] = [
   SECTIONS.oneEcosystem,
   SECTIONS.industries,
   SECTIONS.vision,
-  SECTIONS.contact,
 ]
