@@ -224,8 +224,10 @@ function LandingPageContent() {
       : 0
 
   const heroFrameloop =
-    isMobile && !landingAutoplay
-      ? 'demand'
+    isMobile
+      ? !hasCompletedLanding || landingAutoplay !== null || heroCanvasActive
+        ? 'always'
+        : 'demand'
       : heroCanvasActive || landingAutoplay !== null
         ? 'always'
         : 'demand'

@@ -1,14 +1,22 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import type { HardwareProduct } from '../../content/hardwareProducts'
+import { getMobileScrubValue, isMobileExperience } from '../../lib/device'
 import { useScrollEngine } from '../../hooks/useScrollEngine'
 import { gsap } from '../../lib/gsap'
 import './HyperScrollLane.css'
 
-const MOBILE_BREAKPOINT = 768
 const MAX_CARDS = 8
 const CARD_SPACING = 320
 const DEPTH_SPREAD = 340
+
+function getLaneMetrics() {
+  const mobile = isMobileExperience()
+  return {
+    cardSpacing: mobile ? Math.min(270, Math.round(window.innerWidth * 0.68)) : CARD_SPACING,
+    depthSpread: mobile ? 210 : DEPTH_SPREAD,
+  }
+}
 
 type HyperScrollLaneProps = {
   products: HardwareProduct[]
@@ -47,18 +55,6 @@ export default function HyperScrollLane({
 
   const cardCount = displayProducts.length
 
-  // Phones render a single (non-duplicated) set of cards in a native
-  // horizontal scroller; desktop renders the duplicated infinite loop.
-  const [isCompact, setIsCompact] = useState(false)
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`)
-    const update = () => setIsCompact(mediaQuery.matches)
-    update()
-    mediaQuery.addEventListener('change', update)
-    return () => mediaQuery.removeEventListener('change', update)
-  }, [])
-
   useEffect(() => {
     if (!enabled) return
 
@@ -69,18 +65,14 @@ export default function HyperScrollLane({
     if (!track || !sticky || !scene || !laneTrack) return
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const mobileQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`)
-    const isMobileFallback = mobileQuery.matches || prefersReducedMotion
 
-    if (isMobileFallback) {
-      // Phones + reduced motion: no GSAP pin/scrub — the lane is a native
-      // horizontally-scrollable row (see CSS), which is far more reliable
-      // for touch scrolling than a pinned scrub section.
+    if (prefersReducedMotion) {
       gsap.set(laneTrack, { x: 0 })
       return
     }
 
-    const loopLength = cardCount * CARD_SPACING
+    const { cardSpacing, depthSpread } = getLaneMetrics()
+    const loopLength = cardCount * cardSpacing
     const scrollState = { progress: 0 }
 
     const layoutCards = (offset: number) => {
@@ -88,14 +80,14 @@ export default function HyperScrollLane({
         if (!card) return
 
         const baseIndex = index % cardCount
-        let x = baseIndex * CARD_SPACING - offset
+        let x = baseIndex * cardSpacing - offset
         const halfLoop = loopLength / 2
 
         if (x < -halfLoop) x += loopLength
         if (x > halfLoop) x -= loopLength
 
-        const normalized = x / (cardCount * CARD_SPACING * 0.5)
-        const z = -Math.abs(normalized) * DEPTH_SPREAD
+        const normalized = x / (cardCount * cardSpacing * 0.5)
+        const z = -Math.abs(normalized) * depthSpread
         const rotateY = normalized * -38
         const rotateX = normalized * normalized * 6
         const scale = 1 - Math.abs(normalized) * 0.18
@@ -120,8 +112,9 @@ export default function HyperScrollLane({
         trigger: track,
         start: 'top top',
         end: () => `+=${scrollDistance()}`,
-        scrub: 0.85,
+        scrub: getMobileScrubValue(0.85),
         pin: sticky,
+        anticipatePin: isMobileExperience() ? 0 : 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           const offset = self.progress * loopLength
@@ -141,16 +134,15 @@ export default function HyperScrollLane({
         if (card) gsap.set(card, { clearProps: 'transform' })
       })
     }
-  }, [cardCount, enabled, isCompact, scrollDistance, scrollTrackRef, stickyRef])
+  }, [cardCount, enabled, scrollDistance, scrollTrackRef, stickyRef])
 
   useEffect(() => {
     if (!enabled || !lenis) return
 
     const scene = sceneRef.current
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const mobileQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`)
 
-    if (!scene || prefersReducedMotion || mobileQuery.matches) return
+    if (!scene || prefersReducedMotion) return
 
     let frameId = 0
 
@@ -175,7 +167,7 @@ export default function HyperScrollLane({
     <div className="hyper-scroll-lane">
       <div ref={sceneRef} className="hyper-scroll-lane__scene">
         <div ref={trackRef} className="hyper-scroll-lane__track">
-          {(isCompact ? loopCards.slice(0, cardCount) : loopCards).map((product, index) => (
+          {loopCards.map((product, index) => (
             <Link
               key={`${product.id}-${index}`}
               ref={(node) => {

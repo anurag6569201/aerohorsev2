@@ -111,8 +111,7 @@ export function useScrollExperience({
     }
 
     const startVideoAutoplay = () => {
-      // Programmatic hero scrub fights touch scrolling on phones.
-      if (isMobile || hasVideoAutoplayStartedRef.current) return
+      if (hasVideoAutoplayStartedRef.current) return
 
       hasVideoAutoplayStartedRef.current = true
       start()
@@ -214,9 +213,7 @@ export function useScrollExperience({
     const autoplayTimer = window.setTimeout(() => {
       refresh()
       lenis.resize()
-      if (!isMobile) {
-        startVideoAutoplay()
-      }
+      startVideoAutoplay()
     }, isMobile ? 50 : 150)
 
     return () => {

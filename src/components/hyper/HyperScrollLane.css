@@ -124,50 +124,15 @@
 }
 
 @media (max-width: 768px) {
-  /* Native horizontal scroller with snap — no JS pinning on touch. */
-  .hyper-scroll-lane {
-    perspective: none;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
-
-  .hyper-scroll-lane::-webkit-scrollbar {
-    display: none;
-  }
-
   .hyper-scroll-lane__scene {
-    height: auto;
-    transform: none !important;
-  }
-
-  .hyper-scroll-lane__track {
-    position: relative;
-    display: flex;
-    align-items: stretch;
-    gap: 1rem;
-    width: max-content;
-    padding: 0 1.25rem;
-    transform: none !important;
+    height: clamp(18rem, 44vh, 26rem);
   }
 
   .hyper-scroll-lane__card {
-    position: relative;
-    left: auto;
-    top: auto;
-    margin: 0;
-    flex: 0 0 auto;
-    transform: none !important;
-    scroll-snap-align: center;
-    /* One dominant card with a peek of the next — clearer than two cropped
-       cards, and the peek invites the horizontal swipe. */
-    width: min(74vw, 19rem);
-    height: auto;
-    min-height: clamp(19rem, 46vh, 24rem);
-    display: flex;
-    flex-direction: column;
+    width: clamp(12rem, 62vw, 17rem);
+    margin-left: calc(clamp(12rem, 62vw, 17rem) / -2);
+    height: clamp(17rem, 40vh, 22rem);
+    margin-top: calc(clamp(17rem, 40vh, 22rem) / -2);
     border-radius: 1rem;
   }
 
@@ -177,7 +142,6 @@
 
   .hyper-scroll-lane__card-body {
     padding: 1rem 1.1rem 1.2rem;
-    margin-top: auto;
   }
 
   .hyper-scroll-lane__card-title {
