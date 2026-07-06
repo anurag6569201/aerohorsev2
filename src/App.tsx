@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import Loader from './components/Loader'
+import ScrollToTop from './scroll/ScrollToTop'
 import './Global.css'
 
 // Route-level code splitting: the landing experience carries Three.js,
@@ -13,6 +14,7 @@ const HardwareProductPage = lazy(() => import('./components/productPages/Hardwar
 function App() {
   return (
     <Suspense fallback={<Loader />}>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/contact" element={<ContactPage />} />

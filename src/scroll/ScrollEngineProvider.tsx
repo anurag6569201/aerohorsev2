@@ -9,6 +9,7 @@ import {
 } from 'react'
 import Lenis from 'lenis'
 import { isMobileExperience } from '../lib/device'
+import { resetWindowScroll } from '../lib/scrollReset'
 import { gsap, ScrollTrigger } from '../lib/gsap'
 
 export type ScrollEngineContextValue = {
@@ -61,6 +62,8 @@ export default function ScrollEngineProvider({
 
     const isMobile = isMobileExperience()
 
+    resetWindowScroll()
+
     const lenis = new Lenis({
       // Native-feeling touch scroll on phones keeps ScrollTrigger pin spacers accurate.
       lerp: isMobile ? 0.14 : 0.08,
@@ -74,6 +77,8 @@ export default function ScrollEngineProvider({
 
     lenisRef.current = lenis
     setLenis(lenis)
+
+    lenis.scrollTo(0, { immediate: true })
 
     lenis.on('scroll', ScrollTrigger.update)
 
@@ -129,6 +134,7 @@ export default function ScrollEngineProvider({
       setLenis(null)
       setIsReady(false)
       ScrollTrigger.clearScrollMemory()
+      resetWindowScroll()
       ScrollTrigger.refresh()
     }
   }, [enabled])
