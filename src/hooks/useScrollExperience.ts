@@ -71,8 +71,12 @@ export function useScrollExperience({
     const sticky = stickyRef.current
     if (!video || !track || !sticky || !Number.isFinite(video.duration)) return
 
-    video.pause()
-    video.currentTime = 0
+    if (!skipCinematicIntro) {
+      video.pause()
+      video.currentTime = 0
+    } else {
+      video.pause()
+    }
 
     const isMobile = isMobileExperience()
     const effectiveScrollDistance = scrollDistance
@@ -189,6 +193,7 @@ export function useScrollExperience({
           video.currentTime = playback.time
         },
         onLeave: (self) => {
+          if (skipCinematicIntro) return
           if (self.direction === 1) {
             startLandingForwardAutoplay()
           }
@@ -204,14 +209,20 @@ export function useScrollExperience({
 
     if (skipCinematicIntro) {
       hasLandingForwardStartedRef.current = true
+      hasVideoAutoplayStartedRef.current = true
       playback.time = video.duration
-      if (video.readyState >= 1) {
-        video.currentTime = Math.max(0, video.duration - 0.001)
+      const seekVideoToEnd = () => {
+        video.currentTime = Math.max(0, video.duration - 0.04)
       }
-      requestAnimationFrame(() => {
+      if (video.readyState >= 1) {
+        seekVideoToEnd()
+      }
+      const snapToCompletedHero = () => {
         scrollTo(landingEndScroll, { immediate: true })
         ScrollTrigger.refresh()
-      })
+      }
+      requestAnimationFrame(snapToCompletedHero)
+      requestAnimationFrame(() => requestAnimationFrame(snapToCompletedHero))
     }
 
     const onScrollClamp = ({ scroll }: any) => {

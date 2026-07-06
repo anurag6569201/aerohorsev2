@@ -80,17 +80,23 @@ function LandingPageContent() {
   }, [])
 
   const handleVideoReady = useCallback(() => {
+    const video = videoRef.current
+    if (skipCinematicIntro && video && Number.isFinite(video.duration)) {
+      video.currentTime = Math.max(0, video.duration - 0.04)
+    }
     setVideoReady(true)
-  }, [])
+  }, [skipCinematicIntro])
 
   const handleVideoMetadata = useCallback(() => {
     const video = videoRef.current
     if (!video || !Number.isFinite(video.duration)) return
 
     video.pause()
-    video.currentTime = skipCinematicIntro
-      ? Math.max(0, video.duration - 0.001)
-      : 0
+    if (skipCinematicIntro) {
+      video.currentTime = Math.max(0, video.duration - 0.04)
+    } else {
+      video.currentTime = 0
+    }
     video.playbackRate = VIDEO_PLAYBACK_RATE
 
     const baseScrollDistance = (video.duration / VIDEO_PLAYBACK_RATE) * SCROLL_PIXELS_PER_SECOND
@@ -209,18 +215,27 @@ function LandingPageContent() {
     const track = scrollTrackRef.current
     if (!track) return
 
+    if (skipCinematicIntro) {
+      setHeroCanvasActive(true)
+    }
+
     const trigger = ScrollTrigger.create({
       trigger: track,
       start: 'top top',
       end: 'bottom top',
-      onLeave: () => setHeroCanvasActive(false),
+      onLeave: () => {
+        // Pin spacers on mobile can false-trigger onLeave while the hero is still visible.
+        const heroBottom = track.getBoundingClientRect().bottom
+        if (heroBottom > 48) return
+        setHeroCanvasActive(false)
+      },
       onEnterBack: () => setHeroCanvasActive(true),
     })
 
     return () => {
       trigger.kill()
     }
-  }, [isLoaded])
+  }, [isLoaded, skipCinematicIntro])
 
   const showLandingNavbar = hasCompletedLanding && landingAutoplay !== 'reverse'
   const showSelectionCallout = showLandingNavbar && selectedMesh !== null
@@ -233,7 +248,7 @@ function LandingPageContent() {
 
   const heroFrameloop =
     isMobile
-      ? !hasCompletedLanding || landingAutoplay !== null || heroCanvasActive
+      ? landingAutoplay !== null || heroCanvasActive
         ? 'always'
         : 'demand'
       : heroCanvasActive || landingAutoplay !== null
@@ -252,7 +267,7 @@ function LandingPageContent() {
         src="/video/aerohorse.mp4"
         muted
         playsInline
-        preload={isMobile ? 'metadata' : 'auto'}
+        preload={skipCinematicIntro || !isMobile ? 'auto' : 'metadata'}
         onLoadedMetadata={handleVideoMetadata}
         onCanPlayThrough={handleVideoReady}
       />
