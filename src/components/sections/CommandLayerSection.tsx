@@ -5,6 +5,7 @@ import {
   type CommandFeatureIcon,
 } from '../../content/commandFeatures'
 import { SECTIONS } from '../../content/sections'
+import { getMobileScrubValue, getSectionScrollDistance } from '../../lib/device'
 import { gsap } from '../../lib/gsap'
 import '../HeroTypography.css'
 import './CommandLayerSection.css'
@@ -65,7 +66,7 @@ type CommandLayerSectionProps = {
   enabled?: boolean
 }
 
-const SCROLL_DISTANCE = () => Math.round(window.innerHeight * 0.8)
+const SCROLL_DISTANCE = (reducedMotion = false) => getSectionScrollDistance(0.8, reducedMotion)
 
 export default function CommandLayerSection({ enabled = true }: CommandLayerSectionProps) {
   const sectionRef = useRef<HTMLElement>(null)
@@ -92,7 +93,7 @@ export default function CommandLayerSection({ enabled = true }: CommandLayerSect
     const cleanupFns: Array<() => void> = []
 
     const setTrackHeight = () => {
-      section.style.height = prefersReducedMotion ? 'auto' : `calc(100svh + ${SCROLL_DISTANCE()}px)`
+      section.style.height = prefersReducedMotion ? 'auto' : `calc(100svh + ${SCROLL_DISTANCE(prefersReducedMotion)}px)`
     }
     setTrackHeight()
 
@@ -112,7 +113,7 @@ export default function CommandLayerSection({ enabled = true }: CommandLayerSect
           trigger: section,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.6,
+          scrub: getMobileScrubValue(0.6),
           invalidateOnRefresh: true,
         },
       })

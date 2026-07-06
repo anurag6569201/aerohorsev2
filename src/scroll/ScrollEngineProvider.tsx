@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import Lenis from 'lenis'
+import { isMobileExperience } from '../lib/device'
 import { gsap, ScrollTrigger } from '../lib/gsap'
 
 export type ScrollEngineContextValue = {
@@ -58,18 +59,27 @@ export default function ScrollEngineProvider({
       return
     }
 
+    const isMobile = isMobileExperience()
+
     const lenis = new Lenis({
-      lerp: 0.08,
-      duration: 1.35,
-      smoothWheel: true,
+      // Native-feeling touch scroll on phones keeps ScrollTrigger pin spacers accurate.
+      lerp: isMobile ? 0.14 : 0.08,
+      duration: isMobile ? 0.9 : 1.35,
+      smoothWheel: !isMobile,
+      syncTouch: isMobile,
+      syncTouchLerp: isMobile ? 0.12 : 0.075,
       wheelMultiplier: 0.85,
-      touchMultiplier: 1.05,
+      touchMultiplier: isMobile ? 1 : 1.05,
     })
 
     lenisRef.current = lenis
     setLenis(lenis)
 
     lenis.on('scroll', ScrollTrigger.update)
+
+    if (isMobile) {
+      ScrollTrigger.normalizeScroll(true)
+    }
 
     ScrollTrigger.scrollerProxy(document.documentElement, {
       scrollTop(value) {
@@ -86,7 +96,7 @@ export default function ScrollEngineProvider({
           height: window.innerHeight,
         }
       },
-      pinType: document.documentElement.style.transform ? 'transform' : 'fixed',
+      pinType: isMobile ? 'fixed' : document.documentElement.style.transform ? 'transform' : 'fixed',
     })
 
     const onTick = (time: number) => {
@@ -94,17 +104,25 @@ export default function ScrollEngineProvider({
     }
 
     gsap.ticker.add(onTick)
-    gsap.ticker.lagSmoothing(0)
+    gsap.ticker.lagSmoothing(isMobile ? 500 : 0)
 
-    const refresh = () => ScrollTrigger.refresh()
+    const refresh = () => {
+      lenis.resize()
+      ScrollTrigger.refresh()
+    }
     refresh()
     requestAnimationFrame(refresh)
 
     window.addEventListener('resize', refresh)
+    window.visualViewport?.addEventListener('resize', refresh)
     setIsReady(true)
 
     return () => {
       window.removeEventListener('resize', refresh)
+      window.visualViewport?.removeEventListener('resize', refresh)
+      if (isMobile) {
+        ScrollTrigger.normalizeScroll(false)
+      }
       gsap.ticker.remove(onTick)
       lenis.destroy()
       lenisRef.current = null

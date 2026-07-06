@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import type { RefObject } from 'react'
 import {
@@ -9,6 +9,7 @@ import {
   VideoTexture,
   type Object3D,
 } from 'three'
+import { isMobileExperience } from '../lib/device'
 import { findMeshesByMaterialName, LENS_MATERIAL_NAME } from '../lib/droneMeshSelection'
 import { remapLensMeshUVs, restoreLensMeshUVs } from '../lib/lensMeshUV'
 
@@ -42,7 +43,7 @@ function configureVideoTexture(texture: VideoTexture, anisotropy: number) {
   texture.generateMipmaps = false
   texture.minFilter = LinearFilter
   texture.magFilter = LinearFilter
-  texture.anisotropy = anisotropy
+  texture.anisotropy = isMobileExperience() ? 1 : anisotropy
 }
 
 export default function LensVideoPortal({
@@ -52,6 +53,7 @@ export default function LensVideoPortal({
 }: LensVideoPortalProps) {
   const { gl } = useThree()
   const [texture, setTexture] = useState<VideoTexture | null>(null)
+  const frameSkipRef = useRef(0)
 
   useEffect(() => {
     if (!videoReady) return
@@ -134,9 +136,14 @@ export default function LensVideoPortal({
   }, [gl, model, videoReady, videoRef])
 
   useFrame(() => {
-    if (texture) {
-      texture.needsUpdate = true
+    if (!texture) return
+
+    if (isMobileExperience()) {
+      frameSkipRef.current++
+      if (frameSkipRef.current % 2 !== 0) return
     }
+
+    texture.needsUpdate = true
   })
 
   return null

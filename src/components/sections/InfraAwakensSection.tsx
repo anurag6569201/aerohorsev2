@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { SECTIONS } from '../../content/sections'
+import { getMobileScrubValue, getSectionScrollDistance } from '../../lib/device'
 import { gsap } from '../../lib/gsap'
 import '../HeroTypography.css'
 import './InfraAwakensSection.css'
 
-const SCROLL_DISTANCE = () => Math.round(window.innerHeight * 1.05)
+const SCROLL_DISTANCE = (reducedMotion = false) => getSectionScrollDistance(1.05, reducedMotion)
 
 type InfraAwakensSectionProps = {
   enabled?: boolean
@@ -35,7 +36,7 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
     const storyLines = story.querySelectorAll<HTMLElement>('.infra-section__reveal')
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    const getScrollDistance = () => SCROLL_DISTANCE()
+    const getScrollDistance = () => SCROLL_DISTANCE(prefersReducedMotion)
 
     const setTrackHeight = () => {
       track.style.height = `calc(100svh + ${getScrollDistance()}px)`
@@ -58,7 +59,7 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
           trigger: track,
           start: 'top top',
           end: () => `+=${getScrollDistance()}`,
-          scrub: 0.8,
+          scrub: getMobileScrubValue(0.8),
           pin: sticky,
           invalidateOnRefresh: true,
         },
@@ -95,7 +96,7 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
           trigger: track,
           start: 'top bottom',
           end: 'top top',
-          scrub: 1,
+          scrub: getMobileScrubValue(1),
           invalidateOnRefresh: true,
         },
       })
@@ -122,7 +123,7 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
           trigger: track,
           start: 'top top',
           end: () => `+=${getScrollDistance()}`,
-          scrub: 1.1,
+          scrub: getMobileScrubValue(1.1),
           pin: sticky,
           invalidateOnRefresh: true,
         },

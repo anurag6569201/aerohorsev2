@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { SECTIONS } from '../../content/sections'
+import { getMobileScrubValue, isMobileExperience } from '../../lib/device'
 import { gsap } from '../../lib/gsap'
 import '../HeroTypography.css'
 import './VisionSection.css'
@@ -37,9 +38,9 @@ export default function VisionSection({ enabled = true }: VisionSectionProps) {
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: '+=250%',
+          end: isMobileExperience() ? '+=140%' : '+=250%',
           pin: true,
-          scrub: 1,
+          scrub: getMobileScrubValue(1),
           invalidateOnRefresh: true,
         },
       })

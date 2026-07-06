@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { SECTIONS } from '../../content/sections'
+import { getMobileScrubValue, isMobileExperience } from '../../lib/device'
 import { gsap } from '../../lib/gsap'
 import '../HeroTypography.css'
 import './OneEcosystemSection.css'
@@ -44,8 +45,8 @@ export default function OneEcosystemSection({ enabled = true }: OneEcosystemSect
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: '+=150%',
-          scrub: 1,
+          end: isMobileExperience() ? '+=90%' : '+=150%',
+          scrub: getMobileScrubValue(1),
           pin: true,
           invalidateOnRefresh: true,
         },

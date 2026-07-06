@@ -3,6 +3,8 @@ import { Canvas } from '@react-three/fiber'
 import type { Group, Mesh } from 'three'
 import { SECTIONS } from '../content/sections'
 import { useScrollExperience, SCROLL_PIXELS_PER_SECOND, VIDEO_PLAYBACK_RATE } from '../hooks/useScrollExperience'
+import { useIsMobileExperience } from '../hooks/useIsMobileExperience'
+import { MOBILE_VIDEO_SCROLL_SCALE } from '../lib/device'
 import type { DroneViewId } from '../lib/computeDroneCameraViews'
 import type { DroneCalloutOverlay } from '../lib/droneCalloutLayout'
 import { ScrollTrigger } from '../lib/gsap'
@@ -40,6 +42,7 @@ export default function LandingPage() {
 }
 
 function LandingPageContent() {
+  const isMobile = useIsMobileExperience()
   const videoRef = useRef<HTMLVideoElement>(null)
   const scrollTrackRef = useRef<HTMLElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
@@ -83,9 +86,12 @@ function LandingPageContent() {
     video.pause()
     video.currentTime = 0
     video.playbackRate = VIDEO_PLAYBACK_RATE
-    setScrollDistance((video.duration / VIDEO_PLAYBACK_RATE) * SCROLL_PIXELS_PER_SECOND)
-    setLandingScrollDistance(Math.round(window.innerHeight))
-  }, [])
+
+    const baseScrollDistance = (video.duration / VIDEO_PLAYBACK_RATE) * SCROLL_PIXELS_PER_SECOND
+    const mobileScale = isMobile ? MOBILE_VIDEO_SCROLL_SCALE : 1
+    setScrollDistance(Math.round(baseScrollDistance * mobileScale))
+    setLandingScrollDistance(Math.round(window.innerHeight * (isMobile ? 0.75 : 1)))
+  }, [isMobile])
 
   const handleLandingProgress = useCallback((progress: number) => {
     setLandingProgress(progress)
@@ -144,13 +150,13 @@ function LandingPageContent() {
         setLandingProgress(1)
       }
       setVideoReady(true)
-    }, 7000)
+    }, isMobile ? 5000 : 7000)
 
     return () => {
       video.removeEventListener('loadeddata', onLoadedData)
       window.clearTimeout(timeoutId)
     }
-  }, [handleVideoMetadata, handleVideoReady])
+  }, [handleVideoMetadata, handleVideoReady, isMobile])
 
   useScrollExperience({
     enabled: isLoaded && landingScrollDistance > 0,
@@ -217,7 +223,12 @@ function LandingPageContent() {
       ? 1
       : 0
 
-  const heroFrameloop = heroCanvasActive || landingAutoplay !== null ? 'always' : 'demand'
+  const heroFrameloop =
+    isMobile && !landingAutoplay
+      ? 'demand'
+      : heroCanvasActive || landingAutoplay !== null
+        ? 'always'
+        : 'demand'
 
   return (
     <>
@@ -229,7 +240,7 @@ function LandingPageContent() {
         src="/video/aerohorse.mp4"
         muted
         playsInline
-        preload="auto"
+        preload={isMobile ? 'metadata' : 'auto'}
         onLoadedMetadata={handleVideoMetadata}
         onCanPlayThrough={handleVideoReady}
       />
@@ -265,9 +276,13 @@ function LandingPageContent() {
             <Canvas
               className="lens-experience__canvas"
               camera={{ position: [0, 0, 10], fov: 45, near: 0.01, far: 1000 }}
-              dpr={[1, 2]}
+              dpr={isMobile ? [1, 1.25] : [1, 2]}
               frameloop={heroFrameloop}
-              gl={{ antialias: true, alpha: true }}
+              gl={{
+                antialias: !isMobile,
+                alpha: true,
+                powerPreference: isMobile ? 'low-power' : 'high-performance',
+              }}
               onCreated={({ gl }) => {
                 gl.setClearColor(0x000000, 0)
               }}

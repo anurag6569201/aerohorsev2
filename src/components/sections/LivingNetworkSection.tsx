@@ -5,6 +5,7 @@ import {
   LIVING_NETWORK_CONNECTIONS,
   LIVING_NETWORK_HOTSPOTS,
 } from '../../content/hotspots'
+import { getMobileScrubValue, getSectionScrollDistance } from '../../lib/device'
 import { gsap } from '../../lib/gsap'
 import '../HeroTypography.css'
 import './LivingNetworkSection.css'
@@ -12,7 +13,7 @@ import WorldMap from '../map/WorldMap.jsx'
 import IndiaMap from '../map/IndiaMap.jsx'
 
 // Extend scroll distance to give more room for the 3-phase animation
-const SCROLL_DISTANCE = () => Math.round(window.innerHeight * 1.8)
+const SCROLL_DISTANCE = (reducedMotion = false) => getSectionScrollDistance(1.8, reducedMotion)
 
 type LivingNetworkSectionProps = {
   enabled?: boolean
@@ -34,7 +35,7 @@ export default function LivingNetworkSection({ enabled = true }: LivingNetworkSe
     if (!track || !sticky || !worldEl || !indiaEl) return
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const getScrollDistance = () => SCROLL_DISTANCE()
+    const getScrollDistance = () => SCROLL_DISTANCE(prefersReducedMotion)
 
     const setTrackHeight = () => {
       track.style.height = prefersReducedMotion ? 'auto' : `calc(100svh + ${getScrollDistance()}px)`
@@ -80,7 +81,7 @@ export default function LivingNetworkSection({ enabled = true }: LivingNetworkSe
           trigger: track,
           start: 'top top',
           end: () => `+=${getScrollDistance()}`,
-          scrub: 1.2,
+          scrub: getMobileScrubValue(1.2),
           pin: sticky,
           invalidateOnRefresh: true,
         },

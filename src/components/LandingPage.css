@@ -85,3 +85,13 @@ html.is-landing-locked body {
   overscroll-behavior: none;
 }
 
+@media (pointer: coarse) {
+  .lens-experience {
+    will-change: auto;
+  }
+
+  .lens-experience__earth-image {
+    will-change: auto;
+  }
+}
+

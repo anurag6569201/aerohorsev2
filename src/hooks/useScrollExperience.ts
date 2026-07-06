@@ -1,4 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react'
+import {
+  isMobileExperience,
+} from '../lib/device'
 import { gsap, ScrollTrigger } from '../lib/gsap'
 import { useScrollEngine } from './useScrollEngine'
 
@@ -69,7 +72,9 @@ export function useScrollExperience({
     video.pause()
     video.currentTime = 0
 
-    const landingEndScroll = scrollDistance + landingScrollDistance
+    const isMobile = isMobileExperience()
+    const effectiveScrollDistance = scrollDistance
+    const landingEndScroll = effectiveScrollDistance + landingScrollDistance
 
     const unlockScroll = () => {
       isScrollLockedRef.current = false
@@ -106,7 +111,8 @@ export function useScrollExperience({
     }
 
     const startVideoAutoplay = () => {
-      if (hasVideoAutoplayStartedRef.current) return
+      // Programmatic hero scrub fights touch scrolling on phones.
+      if (isMobile || hasVideoAutoplayStartedRef.current) return
 
       hasVideoAutoplayStartedRef.current = true
       start()
@@ -116,8 +122,8 @@ export function useScrollExperience({
 
       const autoScroll = { y: lenis.scroll }
       videoAutoplayTweenRef.current = gsap.to(autoScroll, {
-        y: scrollDistance,
-        duration: scrollDistance / SCROLL_PIXELS_PER_SECOND,
+        y: effectiveScrollDistance,
+        duration: effectiveScrollDistance / SCROLL_PIXELS_PER_SECOND,
         ease: 'none',
         onUpdate: () => {
           scrollTo(autoScroll.y, { immediate: true, force: true })
@@ -136,16 +142,17 @@ export function useScrollExperience({
       isScrollLockedRef.current = true
       stop()
 
-      scrollTo(scrollDistance + landingScrollDistance, {
-        duration: LANDING_AUTOPLAY_DURATION,
+      const landingDuration = isMobile ? LANDING_AUTOPLAY_DURATION * 0.75 : LANDING_AUTOPLAY_DURATION
+
+      scrollTo(effectiveScrollDistance + landingScrollDistance, {
+        duration: landingDuration,
         easing: landingEase,
         force: true,
       })
 
-      // Set hasPassedLanding after the autoplay finishes
       setTimeout(() => {
         hasPassedLanding = true
-      }, LANDING_AUTOPLAY_DURATION * 1000 + 50)
+      }, landingDuration * 1000 + 50)
 
       onVideoScrollCompleteRef.current?.()
     }
@@ -155,23 +162,30 @@ export function useScrollExperience({
       start: 'top top',
       end: 'bottom bottom',
       pin: sticky,
-      anticipatePin: 1,
+      anticipatePin: isMobile ? 0 : 1,
       invalidateOnRefresh: true,
     })
 
+    let lastVideoFrame = 0
     const videoTween = gsap.to(playback, {
       time: video.duration,
       ease: 'none',
       scrollTrigger: {
         trigger: track,
         start: 'top top',
-        end: `+=${scrollDistance}`,
-        scrub: 1.5,
+        end: `+=${effectiveScrollDistance}`,
+        scrub: isMobile ? 0.25 : 1.5,
         invalidateOnRefresh: true,
         onUpdate: () => {
-          if (video.readyState >= 2) {
-            video.currentTime = playback.time
+          if (video.readyState < 2) return
+
+          if (isMobile) {
+            const now = performance.now()
+            if (now - lastVideoFrame < 40) return
+            lastVideoFrame = now
           }
+
+          video.currentTime = playback.time
         },
         onLeave: (self) => {
           if (self.direction === 1) {
@@ -200,8 +214,10 @@ export function useScrollExperience({
     const autoplayTimer = window.setTimeout(() => {
       refresh()
       lenis.resize()
-      startVideoAutoplay()
-    }, 150)
+      if (!isMobile) {
+        startVideoAutoplay()
+      }
+    }, isMobile ? 50 : 150)
 
     return () => {
       window.clearTimeout(autoplayTimer)
