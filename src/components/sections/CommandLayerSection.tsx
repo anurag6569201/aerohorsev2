@@ -5,7 +5,8 @@ import {
   type CommandFeatureIcon,
 } from '../../content/commandFeatures'
 import { SECTIONS } from '../../content/sections'
-import { getMobileScrubValue, getSectionScrollDistance } from '../../lib/device'
+import { getSectionScrollDistance } from '../../lib/device'
+import { scrubScrollTrigger } from '../../lib/scrollTriggerDefaults'
 import { gsap } from '../../lib/gsap'
 import '../HeroTypography.css'
 import './CommandLayerSection.css'
@@ -113,8 +114,7 @@ export default function CommandLayerSection({ enabled = true }: CommandLayerSect
           trigger: section,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: getMobileScrubValue(0.6),
-          invalidateOnRefresh: true,
+          ...scrubScrollTrigger(0.6),
         },
       })
 

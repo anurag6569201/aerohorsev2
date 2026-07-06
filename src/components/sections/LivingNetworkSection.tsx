@@ -5,7 +5,8 @@ import {
   LIVING_NETWORK_CONNECTIONS,
   LIVING_NETWORK_HOTSPOTS,
 } from '../../content/hotspots'
-import { getMobileScrubValue, getSectionScrollDistance } from '../../lib/device'
+import { getSectionScrollDistance } from '../../lib/device'
+import { scrubScrollTrigger } from '../../lib/scrollTriggerDefaults'
 import { gsap } from '../../lib/gsap'
 import '../HeroTypography.css'
 import './LivingNetworkSection.css'
@@ -81,9 +82,8 @@ export default function LivingNetworkSection({ enabled = true }: LivingNetworkSe
           trigger: track,
           start: 'top top',
           end: () => `+=${getScrollDistance()}`,
-          scrub: getMobileScrubValue(1.2),
           pin: sticky,
-          invalidateOnRefresh: true,
+          ...scrubScrollTrigger(1.2),
         },
       })
 

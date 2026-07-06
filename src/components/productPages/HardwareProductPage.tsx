@@ -28,6 +28,7 @@ import SiteFooter from '../SiteFooter'
 import ScrollEngineProvider from '../../scroll/ScrollEngineProvider'
 import { PRODUCT_PAGES, type ProductPageContent, type ProductPageId } from '../../content/productPages'
 import { gsap } from '../../lib/gsap'
+import { ensureRevealVisible, revealScrollTrigger } from '../../lib/scrollTriggerDefaults'
 import './HardwareProductPage.css'
 
 /** Mission-route data shown in each product's command console. */
@@ -132,21 +133,17 @@ function HardwareProductPageContent({ product }: { product: ProductPageContent }
 
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>('.product-reveal').forEach((element) => {
-        gsap.fromTo(
-          element,
-          { opacity: 0, y: 34, filter: 'blur(10px)' },
-          {
-            opacity: 1,
-            y: 0,
-            filter: 'blur(0px)',
-            duration: 0.9,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: element,
-              start: 'top 86%',
-            },
-          },
-        )
+        const revealed = { opacity: 1, y: 0, filter: 'blur(0px)' }
+        const hidden = { opacity: 0, y: 34, filter: 'blur(10px)' }
+
+        gsap.fromTo(element, hidden, {
+          ...revealed,
+          duration: 0.9,
+          ease: 'power3.out',
+          scrollTrigger: revealScrollTrigger({ trigger: element }),
+        })
+
+        ensureRevealVisible(element, revealed, hidden)
       })
 
       gsap.to('.hardware-product-page__signal', {

@@ -11,6 +11,7 @@ import Lenis from 'lenis'
 import { isMobileExperience } from '../lib/device'
 import { resetWindowScroll } from '../lib/scrollReset'
 import { gsap, ScrollTrigger } from '../lib/gsap'
+import { syncScrollAnimations } from '../lib/scrollTriggerDefaults'
 
 export type ScrollEngineContextValue = {
   lenis: Lenis | null
@@ -80,7 +81,21 @@ export default function ScrollEngineProvider({
 
     lenis.scrollTo(0, { immediate: true })
 
-    lenis.on('scroll', ScrollTrigger.update)
+    let scrollSettleTimer: ReturnType<typeof setTimeout> | undefined
+    const onLenisScroll = () => {
+      ScrollTrigger.update()
+      if (scrollSettleTimer) clearTimeout(scrollSettleTimer)
+      scrollSettleTimer = setTimeout(() => {
+        syncScrollAnimations()
+        scrollSettleTimer = undefined
+      }, 80)
+    }
+    lenis.on('scroll', onLenisScroll)
+
+    const onRefresh = () => {
+      requestAnimationFrame(syncScrollAnimations)
+    }
+    ScrollTrigger.addEventListener('refresh', onRefresh)
 
     if (isMobile) {
       ScrollTrigger.normalizeScroll(true)
@@ -125,6 +140,9 @@ export default function ScrollEngineProvider({
     return () => {
       window.removeEventListener('resize', refresh)
       window.visualViewport?.removeEventListener('resize', refresh)
+      ScrollTrigger.removeEventListener('refresh', onRefresh)
+      if (scrollSettleTimer) clearTimeout(scrollSettleTimer)
+      lenis.off('scroll', onLenisScroll)
       if (isMobile) {
         ScrollTrigger.normalizeScroll(false)
       }

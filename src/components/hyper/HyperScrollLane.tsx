@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import type { HardwareProduct } from '../../content/hardwareProducts'
-import { getMobileScrubValue, isMobileExperience } from '../../lib/device'
+import { isMobileExperience } from '../../lib/device'
+import { scrubScrollTrigger } from '../../lib/scrollTriggerDefaults'
 import { useScrollEngine } from '../../hooks/useScrollEngine'
 import { gsap } from '../../lib/gsap'
 import './HyperScrollLane.css'
@@ -112,10 +113,9 @@ export default function HyperScrollLane({
         trigger: track,
         start: 'top top',
         end: () => `+=${scrollDistance()}`,
-        scrub: getMobileScrubValue(0.85),
+        ...scrubScrollTrigger(0.85),
         pin: sticky,
         anticipatePin: isMobileExperience() ? 0 : 1,
-        invalidateOnRefresh: true,
         onUpdate: (self) => {
           const offset = self.progress * loopLength
           layoutCards(offset)

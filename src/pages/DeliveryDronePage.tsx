@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from '../lib/gsap'
 import { ScrollTrigger } from '../lib/gsap'
+import { scrubScrollTrigger } from '../lib/scrollTriggerDefaults'
 import ScrollEngineProvider from '../scroll/ScrollEngineProvider'
 import { useScrollEngine } from '../hooks/useScrollEngine'
 import LandingNavbar from '../components/LandingNavbar'
@@ -60,8 +61,7 @@ function DeliveryDroneContent() {
           trigger: track,
           start: 'top top',
           end: `+=${totalScrollDistance}`,
-          scrub: 1.5,
-          invalidateOnRefresh: true,
+          ...scrubScrollTrigger(1.5),
         }
       })
 

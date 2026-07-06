@@ -1,5 +1,6 @@
 import { useEffect, useRef, useMemo, useState, type CSSProperties, type FormEvent } from 'react'
 import { gsap } from '../../../lib/gsap'
+import { scrubScrollTrigger } from '../../../lib/scrollTriggerDefaults'
 import { useScrollEngine } from '../../../hooks/useScrollEngine'
 import {
   BatteryCharging,
@@ -120,10 +121,9 @@ export default function DeliveryFeaturesSection() {
           trigger: section,
           start: 'top top',
           end: `+=${scrollEnd}`,
-          scrub: 1.5,
           pin: true,
           anticipatePin: 1,
-          invalidateOnRefresh: true,
+          ...scrubScrollTrigger(1.5),
         }
       })
 

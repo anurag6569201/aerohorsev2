@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { SECTIONS } from '../../content/sections'
-import { getMobileScrubValue, getSectionScrollDistance } from '../../lib/device'
+import { getSectionScrollDistance } from '../../lib/device'
+import { scrubScrollTrigger } from '../../lib/scrollTriggerDefaults'
 import { gsap } from '../../lib/gsap'
 import '../HeroTypography.css'
 import './InfraAwakensSection.css'
@@ -59,9 +60,8 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
           trigger: track,
           start: 'top top',
           end: () => `+=${getScrollDistance()}`,
-          scrub: getMobileScrubValue(0.8),
           pin: sticky,
-          invalidateOnRefresh: true,
+          ...scrubScrollTrigger(0.8),
         },
       })
 
@@ -96,8 +96,7 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
           trigger: track,
           start: 'top bottom',
           end: 'top top',
-          scrub: getMobileScrubValue(1),
-          invalidateOnRefresh: true,
+          ...scrubScrollTrigger(1),
         },
       })
 
@@ -123,9 +122,8 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
           trigger: track,
           start: 'top top',
           end: () => `+=${getScrollDistance()}`,
-          scrub: getMobileScrubValue(1.1),
           pin: sticky,
-          invalidateOnRefresh: true,
+          ...scrubScrollTrigger(1.1),
         },
       })
 
