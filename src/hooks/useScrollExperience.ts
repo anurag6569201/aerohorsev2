@@ -7,7 +7,7 @@ import { useScrollEngine } from './useScrollEngine'
 
 export const LANDING_AUTOPLAY_DURATION = 6.5
 export const SCROLL_PIXELS_PER_SECOND = 1300
-export const VIDEO_PLAYBACK_RATE = 1.6
+export const VIDEO_PLAYBACK_RATE = 1.25
 
 type UseScrollExperienceOptions = {
   enabled: boolean

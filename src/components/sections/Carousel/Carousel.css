@@ -45,6 +45,19 @@
   cursor: grabbing;
 }
 
+.carousel-container--cursor-lens .carousel-ring {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.carousel-container--cursor-lens .carousel-ring:active {
+  cursor: grabbing;
+}
+
+.carousel-container--cursor-lens .carousel-item {
+  cursor: none;
+}
+
 .carousel-controls {
   position: absolute;
   bottom: 2rem;

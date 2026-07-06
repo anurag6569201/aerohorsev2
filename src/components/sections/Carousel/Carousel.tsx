@@ -129,6 +129,7 @@ export default function CinematicCarousel({
   carouselRadius = 800,
   scale = 1.666,
   showControls = false,
+  enableCursorLens = false,
   className = "",
   designWidth = CAROUSEL_DESIGN_WIDTH
 }: {
@@ -141,6 +142,8 @@ export default function CinematicCarousel({
   carouselRadius?: number;
   scale?: number;
   showControls?: boolean;
+  /** Show the circular image lens cursor on hover (desktop pointer only). */
+  enableCursorLens?: boolean;
   className?: string;
   /** Viewport width at which the carousel renders at its designed scale.
    *  Narrower viewports shrink proportionally. Use a smaller value for
@@ -208,13 +211,21 @@ export default function CinematicCarousel({
   const navLeft = () => snapToNearest(1);
   const navRight = () => snapToNearest(-1);
 
+  const useCursorLens = enableCursorLens && !isCompact;
+  const useDragPane = !useCursorLens;
+
   return (
-    <div className={`carousel-container ${className}`} style={{ perspective: '1200px' }}>
-      <motion.div
-        className="carousel-drag-pane"
-        onPan={handlePan}
-        onPanEnd={handlePanEnd}
-      />
+    <div
+      className={`carousel-container${useCursorLens ? ' carousel-container--cursor-lens' : ''} ${className}`}
+      style={{ perspective: '1200px' }}
+    >
+      {useDragPane && (
+        <motion.div
+          className="carousel-drag-pane"
+          onPan={handlePan}
+          onPanEnd={handlePanEnd}
+        />
+      )}
       <motion.div 
         className="carousel-ring"
         style={{
@@ -222,11 +233,14 @@ export default function CinematicCarousel({
           scale: effectiveScale,
           transformStyle: "preserve-3d"
         }}
+        onPan={useCursorLens ? handlePan : undefined}
+        onPanEnd={useCursorLens ? handlePanEnd : undefined}
       >
          {images.map((src, idx) => (
            <div 
              key={idx} 
              className="carousel-item" 
+             data-cursor-image={useCursorLens ? src : undefined}
              style={{ 
                transform: `rotateY(${idx * anglePerItem}deg) translateZ(${-carouselRadius}px)`, 
                transformStyle: 'preserve-3d' 

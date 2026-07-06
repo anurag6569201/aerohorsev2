@@ -100,6 +100,7 @@ export default function IndustriesSection({ enabled = true }: IndustriesSectionP
             scale={0.9}
             designWidth={620}
             showControls={shouldAnimate}
+            enableCursorLens={shouldAnimate}
           />
         </div>
       </div>
