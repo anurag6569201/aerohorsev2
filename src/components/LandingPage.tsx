@@ -5,6 +5,7 @@ import { SECTIONS } from '../content/sections'
 import { useScrollExperience, SCROLL_PIXELS_PER_SECOND, VIDEO_PLAYBACK_RATE } from '../hooks/useScrollExperience'
 import { useIsMobileExperience } from '../hooks/useIsMobileExperience'
 import { MOBILE_VIDEO_SCROLL_SCALE } from '../lib/device'
+import { hasCinematicIntroPlayed, markCinematicIntroPlayed } from '../lib/cinematicIntroStorage'
 import type { DroneViewId } from '../lib/computeDroneCameraViews'
 import type { DroneCalloutOverlay } from '../lib/droneCalloutLayout'
 import { ScrollTrigger } from '../lib/gsap'
@@ -43,6 +44,7 @@ export default function LandingPage() {
 
 function LandingPageContent() {
   const isMobile = useIsMobileExperience()
+  const [skipCinematicIntro] = useState(() => hasCinematicIntroPlayed())
   const videoRef = useRef<HTMLVideoElement>(null)
   const scrollTrackRef = useRef<HTMLElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
@@ -54,10 +56,12 @@ function LandingPageContent() {
   const [scrollDistance, setScrollDistance] = useState(0)
   const [landingScrollDistance, setLandingScrollDistance] = useState(0)
   const [modelRoot, setModelRoot] = useState<Group | null>(null)
-  const [activeView, setActiveView] = useState<DroneViewId>('gimbal-pov')
+  const [activeView, setActiveView] = useState<DroneViewId>(() =>
+    skipCinematicIntro ? 'front' : 'gimbal-pov',
+  )
   const [landingAutoplay, setLandingAutoplay] = useState<LandingAutoplayDirection | null>(null)
-  const [landingProgress, setLandingProgress] = useState(0)
-  const [hasCompletedLanding, setHasCompletedLanding] = useState(false)
+  const [landingProgress, setLandingProgress] = useState(() => (skipCinematicIntro ? 1 : 0))
+  const [hasCompletedLanding, setHasCompletedLanding] = useState(() => skipCinematicIntro)
   const [heroCanvasActive, setHeroCanvasActive] = useState(true)
   const [selectedMesh, setSelectedMesh] = useState<Mesh | null>(null)
   const calloutOverlayRef = useRef<DroneCalloutOverlay | null>(null)
@@ -84,14 +88,16 @@ function LandingPageContent() {
     if (!video || !Number.isFinite(video.duration)) return
 
     video.pause()
-    video.currentTime = 0
+    video.currentTime = skipCinematicIntro
+      ? Math.max(0, video.duration - 0.001)
+      : 0
     video.playbackRate = VIDEO_PLAYBACK_RATE
 
     const baseScrollDistance = (video.duration / VIDEO_PLAYBACK_RATE) * SCROLL_PIXELS_PER_SECOND
     const mobileScale = isMobile ? MOBILE_VIDEO_SCROLL_SCALE : 1
     setScrollDistance(Math.round(baseScrollDistance * mobileScale))
     setLandingScrollDistance(Math.round(window.innerHeight * (isMobile ? 0.75 : 1)))
-  }, [isMobile])
+  }, [isMobile, skipCinematicIntro])
 
   const handleLandingProgress = useCallback((progress: number) => {
     setLandingProgress(progress)
@@ -110,6 +116,7 @@ function LandingPageContent() {
     setLandingAutoplay(null)
     setActiveView('front')
     setHasCompletedLanding(true)
+    markCinematicIntroPlayed()
     scrollControlRef.current?.snapToLandingEnd()
     scrollControlRef.current?.unlockScroll()
   }, [])
@@ -163,6 +170,7 @@ function LandingPageContent() {
     scrollDistance,
     landingScrollDistance,
     isScrollLocked: landingAutoplay !== null,
+    skipCinematicIntro,
     videoRef,
     trackRef: scrollTrackRef,
     stickyRef,

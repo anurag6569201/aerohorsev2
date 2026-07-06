@@ -14,6 +14,7 @@ type UseScrollExperienceOptions = {
   scrollDistance: number
   landingScrollDistance: number
   isScrollLocked: boolean
+  skipCinematicIntro?: boolean
   videoRef: RefObject<HTMLVideoElement | null>
   trackRef: RefObject<HTMLElement | null>
   stickyRef: RefObject<HTMLElement | null>
@@ -27,6 +28,7 @@ export function useScrollExperience({
   scrollDistance,
   landingScrollDistance,
   isScrollLocked,
+  skipCinematicIntro = false,
   videoRef,
   trackRef,
   stickyRef,
@@ -198,7 +200,19 @@ export function useScrollExperience({
       },
     })
 
-    let hasPassedLanding = lenis.scroll >= landingEndScroll
+    let hasPassedLanding = skipCinematicIntro || lenis.scroll >= landingEndScroll
+
+    if (skipCinematicIntro) {
+      hasLandingForwardStartedRef.current = true
+      playback.time = video.duration
+      if (video.readyState >= 1) {
+        video.currentTime = Math.max(0, video.duration - 0.001)
+      }
+      requestAnimationFrame(() => {
+        scrollTo(landingEndScroll, { immediate: true })
+        ScrollTrigger.refresh()
+      })
+    }
 
     const onScrollClamp = ({ scroll }: any) => {
       if (hasPassedLanding && scroll < landingEndScroll && !isScrollLockedRef.current) {
@@ -210,14 +224,23 @@ export function useScrollExperience({
 
     const refresh = () => ScrollTrigger.refresh()
     refresh()
-    const autoplayTimer = window.setTimeout(() => {
-      refresh()
-      lenis.resize()
-      startVideoAutoplay()
-    }, isMobile ? 50 : 150)
+
+    let autoplayTimer = 0
+    if (!skipCinematicIntro) {
+      autoplayTimer = window.setTimeout(() => {
+        refresh()
+        lenis.resize()
+        startVideoAutoplay()
+      }, isMobile ? 50 : 150)
+    } else {
+      requestAnimationFrame(() => {
+        refresh()
+        lenis.resize()
+      })
+    }
 
     return () => {
-      window.clearTimeout(autoplayTimer)
+      if (autoplayTimer) window.clearTimeout(autoplayTimer)
       detachUserScrollListeners()
       cancelVideoAutoplay()
       if (scrollControlRef) {
@@ -235,6 +258,7 @@ export function useScrollExperience({
     lenis,
     scrollControlRef,
     scrollDistance,
+    skipCinematicIntro,
     scrollTo,
     start,
     stop,
