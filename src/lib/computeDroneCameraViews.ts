@@ -150,6 +150,47 @@ function offsetFromNode(
   return origin.clone().add(new Vector3(...localOffset).applyQuaternion(quaternion))
 }
 
+/**
+ * Portrait screens crop the horizontal field of view, which makes the drone
+ * (a wide model) look oversized and clipped on phones. Pull the camera back
+ * proportionally instead of widening the FOV so there is no lens distortion.
+ * Landscape / desktop viewports (aspect >= 1) are completely unaffected.
+ */
+function getViewportAspect(): number {
+  if (typeof window === 'undefined') return 16 / 9
+  return window.innerWidth / Math.max(1, window.innerHeight)
+}
+
+function portraitDistanceBoost(aspect: number, strength: number): number {
+  if (aspect >= 1) return 1
+  const fullBoost = Math.min(1.9, 0.95 / aspect)
+  return 1 + (fullBoost - 1) * strength
+}
+
+/** How strongly each view compensates on portrait. The video POV pulls back
+ *  less so the lens keeps filling most of the frame during the scrub. */
+const PORTRAIT_BOOST_STRENGTH: Record<DroneViewId, number> = {
+  overview: 1,
+  gimbal: 0.8,
+  'gimbal-pov': 0.6,
+  top: 1,
+  front: 1,
+  side: 1,
+}
+
+function applyPortraitCompensation(views: Record<DroneViewId, DroneCameraView>) {
+  const aspect = getViewportAspect()
+  if (aspect >= 1) return
+
+  for (const id of Object.keys(views) as DroneViewId[]) {
+    const view = views[id]
+    const boost = portraitDistanceBoost(aspect, PORTRAIT_BOOST_STRENGTH[id])
+    view.position = view.target
+      .clone()
+      .add(view.position.clone().sub(view.target).multiplyScalar(boost))
+  }
+}
+
 export function computeDroneCameraViews(
   model: Object3D,
   selectedMesh?: Mesh | null,
@@ -221,6 +262,8 @@ export function computeDroneCameraViews(
       }
     }
   }
+
+  applyPortraitCompensation(views)
 
   return views
 }

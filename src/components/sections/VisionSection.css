@@ -113,6 +113,30 @@
   will-change: transform, opacity, filter;
 }
 
+/* Phones: keep the long headline lines from touching / overflowing the
+   screen edges, and give each line room to wrap. */
+@media (max-width: 700px) {
+  .vision__stage {
+    padding-inline: 1.25rem;
+  }
+
+  .vision__copy {
+    width: 100%;
+    gap: clamp(0.5rem, 1.6vh, 1rem);
+  }
+
+  .vision__copy .hero-typography__line--headline {
+    font-size: clamp(1.7rem, 8vw, 2.6rem);
+    letter-spacing: 0;
+    line-height: 1.08;
+    overflow-wrap: break-word;
+  }
+
+  .vision__copy .hero-typography__line--sub {
+    font-size: clamp(1.05rem, 4.5vw, 1.6rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vision__reveal {
     will-change: auto;

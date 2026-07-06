@@ -125,6 +125,31 @@ function LandingPageContent() {
     if (video.readyState >= 3) { // HAVE_FUTURE_DATA
       handleVideoReady()
     }
+
+    // `loadeddata` (readyState >= 2) is enough to start — every scrub write
+    // is already guarded behind readyState checks.
+    const onLoadedData = () => handleVideoReady()
+    video.addEventListener('loadeddata', onLoadedData)
+
+    // Safety net: mobile browsers (iOS Low Power Mode, Data Saver) may never
+    // preload the video, which used to strand users on the loader forever.
+    // If the video still has no metadata after a grace period, skip the
+    // scroll-scrubbed intro entirely and reveal the completed hero state.
+    const timeoutId = window.setTimeout(() => {
+      if (video.readyState < 1) {
+        setScrollDistance(0)
+        setLandingScrollDistance((prev) => (prev > 0 ? prev : 1))
+        setActiveView('front')
+        setHasCompletedLanding(true)
+        setLandingProgress(1)
+      }
+      setVideoReady(true)
+    }, 7000)
+
+    return () => {
+      video.removeEventListener('loadeddata', onLoadedData)
+      window.clearTimeout(timeoutId)
+    }
   }, [handleVideoMetadata, handleVideoReady])
 
   useScrollExperience({

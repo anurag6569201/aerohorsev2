@@ -21,9 +21,15 @@ export default function HardwareEcosystemSection({ enabled = true }: HardwareEco
     if (!track) return
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const compactQuery = window.matchMedia('(max-width: 768px)')
 
     const setTrackHeight = () => {
-      track.style.height = prefersReducedMotion ? 'auto' : `calc(100svh + ${SCROLL_DISTANCE()}px)`
+      // Phones use a native horizontal scroller (no pin), so the section
+      // shouldn't reserve extra vertical scroll distance.
+      track.style.height =
+        prefersReducedMotion || compactQuery.matches
+          ? 'auto'
+          : `calc(100svh + ${SCROLL_DISTANCE()}px)`
     }
 
     setTrackHeight()

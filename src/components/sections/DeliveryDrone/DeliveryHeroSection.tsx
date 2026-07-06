@@ -5,11 +5,11 @@ import {
   BatteryCharging,
   CloudRain,
   LockKeyhole,
-  MapPin,
   Package,
   Route,
   ShieldCheck,
 } from 'lucide-react'
+import MissionRouteMap from '../../MissionRouteMap'
 import './DeliveryDrone.css'
 
 const heroStats = [
@@ -109,11 +109,14 @@ export default function DeliveryHeroSection() {
 
             <div className="delivery-route-card" aria-hidden="true">
               <div className="delivery-route-card__map">
-                <span className="delivery-route-card__node delivery-route-card__node--one" />
-                <span className="delivery-route-card__node delivery-route-card__node--two" />
-                <span className="delivery-route-card__node delivery-route-card__node--three" />
-                <span className="delivery-route-card__path" />
-                <MapPin className="delivery-route-card__pin" size={24} strokeWidth={2.2} />
+                <MissionRouteMap
+                  origin="Hub"
+                  waypoint="Corridor WP-3"
+                  target="Drop zone"
+                  legOne="3.8 km · flown"
+                  legTwo="2.4 km · enroute"
+                  status="Live delivery"
+                />
               </div>
               <div className="delivery-route-card__content">
                 <small>Active route</small>

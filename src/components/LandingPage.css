@@ -57,6 +57,20 @@
   cursor: crosshair;
 }
 
+/*
+ * Touch devices: OrbitControls sets an inline `touch-action: none` on the
+ * canvas, which swallows every swipe and makes the page impossible to scroll
+ * past the hero. `pan-y !important` beats the inline style, so vertical
+ * swipes scroll the page natively while horizontal swipes still rotate the
+ * drone. Desktop (fine pointer) is unaffected.
+ */
+@media (pointer: coarse) {
+  .lens-experience__canvas,
+  .lens-experience__canvas canvas {
+    touch-action: pan-y !important;
+  }
+}
+
 .landing-video-source {
   position: fixed;
   width: 0;

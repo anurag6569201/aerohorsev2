@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import type { HardwareProduct } from '../../content/hardwareProducts'
 import { useScrollEngine } from '../../hooks/useScrollEngine'
@@ -47,6 +47,18 @@ export default function HyperScrollLane({
 
   const cardCount = displayProducts.length
 
+  // Phones render a single (non-duplicated) set of cards in a native
+  // horizontal scroller; desktop renders the duplicated infinite loop.
+  const [isCompact, setIsCompact] = useState(false)
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`)
+    const update = () => setIsCompact(mediaQuery.matches)
+    update()
+    mediaQuery.addEventListener('change', update)
+    return () => mediaQuery.removeEventListener('change', update)
+  }, [])
+
   useEffect(() => {
     if (!enabled) return
 
@@ -61,37 +73,11 @@ export default function HyperScrollLane({
     const isMobileFallback = mobileQuery.matches || prefersReducedMotion
 
     if (isMobileFallback) {
+      // Phones + reduced motion: no GSAP pin/scrub — the lane is a native
+      // horizontally-scrollable row (see CSS), which is far more reliable
+      // for touch scrolling than a pinned scrub section.
       gsap.set(laneTrack, { x: 0 })
-
-      if (prefersReducedMotion) return
-
-      const getScrollAmount = () => Math.max(0, laneTrack.scrollWidth - laneTrack.clientWidth)
-
-      const tween = gsap.timeline({
-        scrollTrigger: {
-          trigger: track,
-          start: 'top top',
-          end: () => `+=${scrollDistance()}`,
-          scrub: 0.8,
-          pin: sticky,
-          invalidateOnRefresh: true,
-        },
-      })
-
-      tween.to(laneTrack, {
-        x: () => -getScrollAmount(),
-        ease: 'none',
-        duration: 1,
-      })
-
-      const onResize = () => tween.scrollTrigger?.refresh()
-      window.addEventListener('resize', onResize)
-
-      return () => {
-        window.removeEventListener('resize', onResize)
-        tween.scrollTrigger?.kill()
-        tween.kill()
-      }
+      return
     }
 
     const loopLength = cardCount * CARD_SPACING
@@ -155,7 +141,7 @@ export default function HyperScrollLane({
         if (card) gsap.set(card, { clearProps: 'transform' })
       })
     }
-  }, [cardCount, enabled, scrollDistance, scrollTrackRef, stickyRef])
+  }, [cardCount, enabled, isCompact, scrollDistance, scrollTrackRef, stickyRef])
 
   useEffect(() => {
     if (!enabled || !lenis) return
@@ -189,7 +175,7 @@ export default function HyperScrollLane({
     <div className="hyper-scroll-lane">
       <div ref={sceneRef} className="hyper-scroll-lane__scene">
         <div ref={trackRef} className="hyper-scroll-lane__track">
-          {loopCards.map((product, index) => (
+          {(isCompact ? loopCards.slice(0, cardCount) : loopCards).map((product, index) => (
             <Link
               key={`${product.id}-${index}`}
               ref={(node) => {

@@ -235,24 +235,31 @@
 }
 
 @media (max-width: 900px) {
+  /* Center the copy in the viewport on phones (desktop keeps top: 30vh) */
   .infra-section__stage {
-    top: 28vh;
+    top: 0;
+    bottom: 0;
+    place-items: center;
+  }
+
+  .infra-section__copy {
+    width: 100%;
   }
 
   .infra-section__copy--intro .hero-typography__line--headline {
-    font-size: clamp(1.5rem, 8.5vw, 3.25rem);
+    font-size: clamp(2.1rem, 11.5vw, 3.75rem);
   }
 
   .infra-section__copy--intro .hero-typography__line--sub {
-    font-size: clamp(0.85rem, 3.2vw, 1.25rem);
+    font-size: clamp(1.1rem, 4.8vw, 1.5rem);
   }
 
   .infra-section__copy .hero-typography__line--headline {
-    font-size: clamp(1.35rem, 7vw, 2.75rem);
+    font-size: clamp(1.9rem, 10vw, 3.25rem);
   }
 
   .infra-section__copy .hero-typography__line--sub {
-    font-size: clamp(0.78rem, 2.8vw, 1.05rem);
+    font-size: clamp(1rem, 4vw, 1.3rem);
   }
 }
 

@@ -173,15 +173,16 @@
 @media (max-width: 900px) {
   .hero-typography {
     --hero-top-offset: calc(-50vh + clamp(4.75rem, 11vh, 6.5rem));
-    --hero-bottom-offset: clamp(7rem, 12vh, 9.5rem);
+    /* Push the bottom block low enough that type never overlaps the drone */
+    --hero-bottom-offset: clamp(11rem, 24vh, 16rem);
   }
 
   .hero-typography__line--headline {
-    font-size: clamp(2.25rem, 13vw, 5rem);
+    font-size: clamp(2.75rem, 15vw, 5.5rem);
   }
 
   .hero-typography__line--sub {
-    font-size: clamp(1.1rem, 4.6vw, 1.85rem);
+    font-size: clamp(1.3rem, 5.8vw, 2.1rem);
   }
 }
 

@@ -129,7 +129,8 @@ export default function CinematicCarousel({
   carouselRadius = 800,
   scale = 1.666,
   showControls = false,
-  className = ""
+  className = "",
+  designWidth = CAROUSEL_DESIGN_WIDTH
 }: {
   images: string[];
   overlays?: React.ReactNode[];
@@ -141,10 +142,14 @@ export default function CinematicCarousel({
   scale?: number;
   showControls?: boolean;
   className?: string;
+  /** Viewport width at which the carousel renders at its designed scale.
+   *  Narrower viewports shrink proportionally. Use a smaller value for
+   *  carousels whose banners are already narrow. */
+  designWidth?: number;
 }) {
   const rotation = useMotionValue(0);
   const smoothRotation = useSpring(rotation, { stiffness: 60, damping: 20, mass: 1 });
-  const { scale: viewportScale, isCompact } = useCarouselViewport();
+  const { scale: viewportScale, isCompact } = useCarouselViewport(designWidth);
   const effectiveScale = scale * viewportScale;
   const effectiveSegments = isCompact ? Math.max(12, Math.round(segments / 2)) : segments;
 

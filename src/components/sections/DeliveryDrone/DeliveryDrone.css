@@ -290,51 +290,7 @@
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 34px);
 }
 
-.delivery-route-card__path {
-  position: absolute;
-  left: 17%;
-  right: 16%;
-  top: 48%;
-  height: 2px;
-  background: linear-gradient(90deg, var(--delivery-cyan), var(--delivery-amber));
-  transform: rotate(-12deg);
-  box-shadow: 0 0 18px rgba(43, 200, 255, 0.65);
-}
-
-.delivery-route-card__node {
-  position: absolute;
-  width: 0.78rem;
-  height: 0.78rem;
-  border: 2px solid #ffffff;
-  border-radius: 999px;
-  background: var(--delivery-cyan);
-  box-shadow: 0 0 22px rgba(43, 200, 255, 0.9);
-}
-
-.delivery-route-card__node--one {
-  left: 16%;
-  top: 58%;
-}
-
-.delivery-route-card__node--two {
-  left: 49%;
-  top: 42%;
-}
-
-.delivery-route-card__node--three {
-  right: 18%;
-  top: 30%;
-  background: var(--delivery-amber);
-  box-shadow: 0 0 22px rgba(255, 184, 77, 0.72);
-}
-
-.delivery-route-card__pin {
-  position: absolute;
-  right: 14%;
-  top: 20%;
-  color: #ffffff;
-  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.55));
-}
+/* Route visual is rendered by the shared MissionRouteMap component. */
 
 .delivery-route-card__content {
   display: grid;
@@ -2024,5 +1980,58 @@
 
   .delivery-mission-tab span {
     font-size: 1.1rem;
+  }
+}
+
+/* ── Phone polish: mission lab ─────────────────────────────────────────── */
+@media (max-width: 760px) {
+  /* Tabs: a clean horizontally-swipable row — no mid-word wrapping. */
+  .delivery-mission-tabs {
+    gap: 1.75rem;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    padding-bottom: 0.5rem;
+    scrollbar-width: none;
+  }
+
+  .delivery-mission-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .delivery-mission-tab {
+    width: auto;
+    flex: 0 0 auto;
+  }
+
+  .delivery-mission-tab span,
+  .delivery-mission-tab small {
+    white-space: nowrap;
+  }
+
+  .delivery-mission-tab span {
+    font-size: 1.05rem;
+  }
+
+  /* The display is a flex row — the old grid-template-columns overrides had
+     no effect, so the visual squeezed the copy into a sliver. Stack it. */
+  .delivery-mission-display {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2.5rem;
+  }
+
+  .delivery-mission-display__visual {
+    margin: 0 auto;
+  }
+
+  /* Mission headline: fits on one line ("E-COMMERCE" was breaking at the
+     hyphen at larger sizes). */
+  .delivery-mission-display__content h3,
+  .delivery-planner__copy h3 {
+    font-size: clamp(1.9rem, 8.5vw, 2.9rem);
+  }
+
+  .delivery-mission-display__content p {
+    font-size: 1rem;
   }
 }

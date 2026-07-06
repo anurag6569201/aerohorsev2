@@ -423,61 +423,10 @@
     rgba(0, 0, 0, 0.34);
 }
 
-.hardware-product-console__path {
-  position: absolute;
-  height: 2px;
-  background: linear-gradient(90deg, var(--product-accent), var(--product-accent-alt));
-  box-shadow: 0 0 18px color-mix(in srgb, var(--product-accent) 54%, transparent);
-  transform-origin: left center;
-}
-
-.hardware-product-console__path--one {
-  left: 14%;
-  right: 12%;
-  top: 46%;
-  transform: rotate(-11deg);
-}
-
-.hardware-product-console__path--two {
-  left: 30%;
-  right: 22%;
-  top: 64%;
-  transform: rotate(18deg);
-  opacity: 0.56;
-}
-
-.hardware-product-console__node {
-  position: absolute;
-  width: 0.82rem;
-  height: 0.82rem;
-  border: 2px solid #ffffff;
-  border-radius: 999px;
-  background: var(--product-accent);
-  box-shadow: 0 0 20px color-mix(in srgb, var(--product-accent) 70%, transparent);
-}
-
-.hardware-product-console__node--one {
-  left: 14%;
-  top: 52%;
-}
-
-.hardware-product-console__node--two {
-  left: 52%;
-  top: 38%;
-}
-
-.hardware-product-console__node--three {
-  right: 13%;
-  top: 30%;
-  background: var(--product-accent-alt);
-}
-
-.hardware-product-console__pin {
-  position: absolute;
-  right: 10%;
-  top: 20%;
-  color: #ffffff;
-  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.5));
+/* The console route visual (MissionRouteMap) picks up the product accents. */
+.hardware-product-console__map .mission-route {
+  --route-accent: var(--product-accent);
+  --route-accent-alt: var(--product-accent-alt);
 }
 
 .hardware-product-console__metrics {
@@ -823,8 +772,22 @@
     padding-top: 6.5rem;
   }
 
+  /* Long single words like "SURVEILLANCE" must fit the column — an
+     unbreakable word wider than the screen blows out the whole hero and
+     clips the eyebrow/buttons at the right edge. */
+  .hardware-product-hero__copy {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .hardware-product-title {
-    font-size: clamp(3.2rem, 18vw, 5.5rem);
+    font-size: clamp(2.4rem, 13.5vw, 4.5rem);
+    overflow-wrap: anywhere;
+  }
+
+  .hardware-product-eyebrow {
+    letter-spacing: 0.12em;
+    font-size: 0.72rem;
   }
 
   .hardware-product-statbar,
@@ -868,7 +831,7 @@
   }
 
   .hardware-product-title {
-    font-size: clamp(2.6rem, 17vw, 4.2rem);
+    font-size: clamp(2.2rem, 13.5vw, 3.4rem);
   }
 
   .hardware-product-hero__actions .hardware-product-button {

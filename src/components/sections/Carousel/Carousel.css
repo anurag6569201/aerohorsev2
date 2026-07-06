@@ -33,6 +33,14 @@
   touch-action: none;
 }
 
+/* Touch devices: let vertical swipes scroll the page; horizontal swipes
+   still spin the carousel. Without this the carousel traps the scroll. */
+@media (pointer: coarse) {
+  .carousel-drag-pane {
+    touch-action: pan-y;
+  }
+}
+
 .carousel-drag-pane:active {
   cursor: grabbing;
 }

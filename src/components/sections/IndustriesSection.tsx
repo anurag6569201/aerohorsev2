@@ -89,15 +89,16 @@ export default function IndustriesSection({ enabled = true }: IndustriesSectionP
         </div>
 
         <div style={{ position: 'relative', width: '100%', height: '50vh', margin: '2rem 0' }}>
-          <CinematicCarousel 
-            images={industryImages} 
+          <CinematicCarousel
+            images={industryImages}
             overlays={overlays}
-            totalWidth={560} 
-            bannerHeight={500} 
-            radius={700} 
-            segments={40} 
+            totalWidth={560}
+            bannerHeight={500}
+            radius={700}
+            segments={40}
             carouselRadius={900}
             scale={0.9}
+            designWidth={620}
             showControls={shouldAnimate}
           />
         </div>

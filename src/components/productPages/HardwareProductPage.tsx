@@ -11,7 +11,6 @@ import {
   Gauge,
   LifeBuoy,
   LockKeyhole,
-  MapPin,
   Navigation,
   Package,
   Plane,
@@ -24,11 +23,56 @@ import {
   Zap,
 } from 'lucide-react'
 import LandingNavbar from '../LandingNavbar'
+import MissionRouteMap, { type MissionRouteMapProps } from '../MissionRouteMap'
 import SiteFooter from '../SiteFooter'
 import ScrollEngineProvider from '../../scroll/ScrollEngineProvider'
 import { PRODUCT_PAGES, type ProductPageContent, type ProductPageId } from '../../content/productPages'
 import { gsap } from '../../lib/gsap'
 import './HardwareProductPage.css'
+
+/** Mission-route data shown in each product's command console. */
+const CONSOLE_ROUTES: Record<ProductPageId, MissionRouteMapProps> = {
+  'surveillance-drone': {
+    origin: 'Base',
+    waypoint: 'Patrol WP-2',
+    target: 'Alert zone',
+    legOne: '2.1 km · swept',
+    legTwo: '1.4 km · enroute',
+    status: 'Live patrol',
+  },
+  'fixed-wing': {
+    origin: 'Airstrip',
+    waypoint: 'Survey grid',
+    target: 'Corridor end',
+    legOne: '18 km · mapped',
+    legTwo: '24 km · enroute',
+    status: 'Survey track',
+  },
+  'beach-safety-drone': {
+    origin: 'Tower',
+    waypoint: 'Buoy line',
+    target: 'Swimmer',
+    legOne: '350 m · scanned',
+    legTwo: '120 m · enroute',
+    status: 'Rescue run',
+  },
+  'delivery-pod': {
+    origin: 'Hub',
+    waypoint: 'Street node',
+    target: 'Doorstep',
+    legOne: '1.2 km · rolled',
+    legTwo: '0.6 km · enroute',
+    status: 'Street route',
+  },
+  skydock: {
+    origin: 'Approach',
+    waypoint: 'Dock + charge',
+    target: 'Relaunch',
+    legOne: 'Landed · synced',
+    legTwo: 'Charging · 82%',
+    status: 'Turnaround',
+  },
+}
 
 const themeIcons = {
   watchtower: [Eye, ShieldCheck, RadioTower],
@@ -208,12 +252,7 @@ function HardwareProductPageContent({ product }: { product: ProductPageContent }
             </div>
             <div className="hardware-product-console__visual" aria-hidden="true">
               <div className="hardware-product-console__map">
-                <span className="hardware-product-console__path hardware-product-console__path--one" />
-                <span className="hardware-product-console__path hardware-product-console__path--two" />
-                <span className="hardware-product-console__node hardware-product-console__node--one" />
-                <span className="hardware-product-console__node hardware-product-console__node--two" />
-                <span className="hardware-product-console__node hardware-product-console__node--three" />
-                <MapPin className="hardware-product-console__pin" size={24} />
+                <MissionRouteMap {...CONSOLE_ROUTES[product.id as ProductPageId]} />
               </div>
             </div>
             <div className="hardware-product-console__metrics">

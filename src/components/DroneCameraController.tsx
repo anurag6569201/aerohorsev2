@@ -75,7 +75,7 @@ export default function DroneCameraController({
   onLandingForwardComplete,
   onLandingReverseComplete,
 }: DroneCameraControllerProps) {
-  const { camera } = useThree()
+  const { camera, size } = useThree()
   const controlsRef = useRef<OrbitControlsImpl>(null)
   const tweenRef = useRef<gsap.core.Timeline | null>(null)
   const landingTweenRef = useRef<gsap.core.Tween | null>(null)
@@ -90,10 +90,13 @@ export default function DroneCameraController({
   const onLandingForwardCompleteRef = useRef(onLandingForwardComplete)
   const onLandingReverseCompleteRef = useRef(onLandingReverseComplete)
 
+  // size.width/height keep views in sync with viewport aspect (portrait
+  // compensation) when a phone rotates or the window resizes.
   const views = useMemo(() => {
     if (!model) return null
     return computeDroneCameraViews(model, selectedMesh)
-  }, [model, selectedMesh])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [model, selectedMesh, size.width, size.height])
 
   useEffect(() => {
     viewsRef.current = views
