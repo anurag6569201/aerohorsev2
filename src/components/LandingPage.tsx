@@ -230,6 +230,8 @@ function LandingPageContent() {
         ? 'always'
         : 'demand'
 
+  const mobileScrollThrough = isMobile && !showLandingNavbar
+
   return (
     <>
       {!isLoaded && <Loader />}
@@ -274,7 +276,7 @@ function LandingPageContent() {
             </div>
             <HeroTypography visible={showLandingNavbar} />
             <Canvas
-              className="lens-experience__canvas"
+              className={`lens-experience__canvas${mobileScrollThrough ? ' lens-experience__canvas--scroll-through' : ''}`}
               camera={{ position: [0, 0, 10], fov: 45, near: 0.01, far: 1000 }}
               dpr={isMobile ? [1, 1.25] : [1, 2]}
               frameloop={heroFrameloop}

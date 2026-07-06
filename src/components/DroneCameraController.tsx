@@ -5,6 +5,7 @@ import type { Group, Mesh, PerspectiveCamera } from 'three'
 import { Vector3 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { gsap } from '../lib/gsap'
+import { isMobileExperience } from '../lib/device'
 import { LANDING_AUTOPLAY_DURATION } from '../hooks/useScrollExperience'
 import {
   computeDroneCameraViews,
@@ -325,7 +326,8 @@ export default function DroneCameraController({
       ref={controlsRef}
       makeDefault
       enablePan={false}
-      enableZoom={activeView === 'overview' && !landingAutoplay}
+      enableRotate={!isMobileExperience()}
+      enableZoom={!isMobileExperience() && activeView === 'overview' && !landingAutoplay}
       autoRotate={(activeView === 'overview' || activeView === 'front') && !landingAutoplay}
       autoRotateSpeed={activeView === 'front' ? 0.2 : 0.6}
     />

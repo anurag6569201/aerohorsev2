@@ -69,6 +69,13 @@
   .lens-experience__canvas canvas {
     touch-action: pan-y !important;
   }
+
+  /* Hero intro: let finger swipes reach the page scroller, not the 3D canvas. */
+  .lens-experience__canvas--scroll-through,
+  .lens-experience__canvas--scroll-through canvas {
+    pointer-events: none !important;
+    touch-action: auto !important;
+  }
 }
 
 .landing-video-source {
