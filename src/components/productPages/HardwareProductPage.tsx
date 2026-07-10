@@ -28,7 +28,6 @@ import SiteFooter from '../SiteFooter'
 import ScrollEngineProvider from '../../scroll/ScrollEngineProvider'
 import { PRODUCT_PAGES, type ProductPageContent, type ProductPageId } from '../../content/productPages'
 import { gsap } from '../../lib/gsap'
-import { ensureRevealVisible, revealScrollTrigger } from '../../lib/scrollTriggerDefaults'
 import './HardwareProductPage.css'
 
 /** Mission-route data shown in each product's command console. */
@@ -128,33 +127,53 @@ function HardwareProductPageContent({ product }: { product: ProductPageContent }
   }, [missionLoad])
 
   useEffect(() => {
+    const root = pageRef.current
+    if (!root) return
+
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) return
+    const elements = Array.from(root.querySelectorAll<HTMLElement>('.product-reveal'))
+    const revealed = { opacity: 1, y: 0, filter: 'blur(0px)' }
+    const hidden = { opacity: 0, y: 34, filter: 'blur(10px)' }
 
     const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>('.product-reveal').forEach((element) => {
-        const revealed = { opacity: 1, y: 0, filter: 'blur(0px)' }
-        const hidden = { opacity: 0, y: 34, filter: 'blur(10px)' }
-
-        gsap.fromTo(element, hidden, {
-          ...revealed,
-          duration: 0.9,
-          ease: 'power3.out',
-          scrollTrigger: revealScrollTrigger({ trigger: element }),
-        })
-
-        ensureRevealVisible(element, revealed, hidden)
-      })
-
+      gsap.set(elements, prefersReducedMotion ? revealed : hidden)
       gsap.to('.hardware-product-page__signal', {
         backgroundPosition: '220px 0',
         duration: 5,
         repeat: -1,
         ease: 'none',
       })
-    }, pageRef.current ?? undefined)
+    }, root)
 
-    return () => ctx.revert()
+    // Native IntersectionObserver drives the reveals so visibility never depends
+    // on ScrollTrigger refresh timing, the Lenis proxy, or HMR state — which is
+    // what previously left sections stranded invisible.
+    if (prefersReducedMotion) {
+      return () => ctx.revert()
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          gsap.to(entry.target, {
+            ...revealed,
+            duration: 0.9,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          })
+          observer.unobserve(entry.target)
+        })
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+    )
+
+    elements.forEach((element) => observer.observe(element))
+
+    return () => {
+      observer.disconnect()
+      ctx.revert()
+    }
   }, [product.id])
 
   return (
@@ -348,7 +367,7 @@ function HardwareProductPageContent({ product }: { product: ProductPageContent }
             return (
               <motion.article
                 key={capability.label}
-                className="hardware-product-capability product-reveal"
+                className="hardware-product-capability"
                 initial={{ opacity: 0, y: 28 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-80px' }}
