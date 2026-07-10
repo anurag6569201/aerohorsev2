@@ -10,7 +10,7 @@ import {
   setLegacyLensMeshesVisible,
 } from '../lib/droneMeshSelection'
 
-useGLTF.preload('/drone/scene.gltf')
+useGLTF.preload('/drone/scene.glb')
 
 type DroneSceneProps = {
   videoRef: RefObject<HTMLVideoElement | null>
@@ -25,7 +25,7 @@ export default function DroneScene({
   selectedMesh,
   onModelReady,
 }: DroneSceneProps) {
-  const { scene } = useGLTF('/drone/scene.gltf')
+  const { scene } = useGLTF('/drone/scene.glb')
   const model = useMemo(() => scene.clone(true), [scene])
   const groupRef = useRef<Group>(null)
   const highlightedRef = useRef<Mesh | null>(null)

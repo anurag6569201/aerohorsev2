@@ -7,7 +7,11 @@ type ScrollTriggerVars = NonNullable<Parameters<typeof ST.create>[0]>
 export function syncScrollAnimations() {
   ST.update()
   ST.getAll().forEach((trigger) => {
-    if (trigger.animation) {
+    // Only scrub-linked timelines should track the scroll position. One-shot
+    // reveal fades (revealScrollTrigger) have no scrub, and force-syncing their
+    // progress here would drag them back toward their hidden opacity:0 start
+    // on every scroll settle / refresh — leaving content permanently invisible.
+    if (trigger.animation && trigger.vars.scrub != null) {
       trigger.animation.progress(trigger.progress)
     }
   })

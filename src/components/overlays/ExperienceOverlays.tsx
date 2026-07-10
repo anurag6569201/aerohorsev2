@@ -55,10 +55,11 @@ export default function ExperienceOverlays({ enabled = true }: ExperienceOverlay
 
     frameId = window.requestAnimationFrame(update)
 
+    const warpNode = warpRef.current
     return () => {
       window.cancelAnimationFrame(frameId)
-      if (warpRef.current) {
-        warpRef.current.style.transform = ''
+      if (warpNode) {
+        warpNode.style.transform = ''
       }
     }
   }, [enabled, isReduced, lenis])

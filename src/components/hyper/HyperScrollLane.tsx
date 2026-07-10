@@ -126,11 +126,12 @@ export default function HyperScrollLane({
     const onResize = () => tween.scrollTrigger?.refresh()
     window.addEventListener('resize', onResize)
 
+    const cards = cardRefs.current
     return () => {
       window.removeEventListener('resize', onResize)
       tween.scrollTrigger?.kill()
       tween.kill()
-      cardRefs.current.forEach((card) => {
+      cards.forEach((card) => {
         if (card) gsap.set(card, { clearProps: 'transform' })
       })
     }

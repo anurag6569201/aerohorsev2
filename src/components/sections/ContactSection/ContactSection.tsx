@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useContext } from 'react'
 import { SECTIONS } from '../../../content/sections'
-import { ScrollEngineContext } from '../../../scroll/ScrollEngineProvider'
+import { ScrollEngineContext } from '../../../scroll/ScrollEngineContext'
 import './ContactSection.css'
 
 interface ContactSectionProps {

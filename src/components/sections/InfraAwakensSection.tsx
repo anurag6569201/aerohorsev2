@@ -188,7 +188,7 @@ export default function InfraAwakensSection({ enabled = true }: InfraAwakensSect
           <img
             ref={imageRef}
             className="infra-section__image"
-            src="/infra.png"
+            src="/infra.webp"
             alt=""
             loading="lazy"
             decoding="async"

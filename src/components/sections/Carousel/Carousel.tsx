@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, animate, useSpring, useScroll, useMotionValueEvent } from 'framer-motion';
+import { motion, useMotionValue, animate, useSpring, useScroll, useMotionValueEvent, type PanInfo } from 'framer-motion';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
 
 import "./Carousel.css";
@@ -156,7 +156,7 @@ export default function CinematicCarousel({
   const effectiveScale = scale * viewportScale;
   const effectiveSegments = isCompact ? Math.max(12, Math.round(segments / 2)) : segments;
 
-  const handlePan = (_: any, info: any) => {
+  const handlePan = (_: PointerEvent, info: PanInfo) => {
     rotation.set(rotation.get() + info.delta.x * 0.2);
   };
 
@@ -168,7 +168,7 @@ export default function CinematicCarousel({
     animate(rotation, target, { type: "spring", stiffness: 50, damping: 18 });
   };
 
-  const handlePanEnd = (_: any, info: any) => {
+  const handlePanEnd = (_: PointerEvent, info: PanInfo) => {
     const velocity = info.velocity.x;
     const current = rotation.get();
     const projected = current + velocity * 0.15;

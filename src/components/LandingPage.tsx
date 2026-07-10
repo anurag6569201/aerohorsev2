@@ -292,7 +292,7 @@ function LandingPageContent() {
             >
               <img
                 className="lens-experience__earth-image"
-                src="/earth_rising.png"
+                src="/earth_rising.webp"
                 alt=""
                 fetchPriority="high"
                 loading="eager"
@@ -357,19 +357,35 @@ function LandingPageContent() {
         <InfraAwakensSection enabled={isLoaded} />
         <LivingNetworkSection enabled={isLoaded} />
         <CommandLayerSection enabled={isLoaded} />
-        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px rgb(0, 0, 0)',zIndex:'100',background:'#000'}}></section>
-        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px rgb(0, 0, 0)',zIndex:'100',background:'#000'}}></section>
+        <section className="section-seam" aria-hidden="true" />
+        <section className="section-seam" aria-hidden="true" />
         <div className="ecosystem-chapter">
           <div className="ecosystem-chapter__ambient" aria-hidden="true" />
           <HardwareEcosystemSection enabled={isLoaded} />
           <OneEcosystemSection enabled={isLoaded} />
         </div>
-        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px #0e0e11',zIndex:'100',background:'#010818'}}></section>
+        <section
+          className="section-seam"
+          aria-hidden="true"
+          style={{ '--seam-bg': '#010818', '--seam-shadow': '0 0 80px 50px #0e0e11' } as CSSProperties}
+        />
         <IndustriesSection enabled={isLoaded} />
-        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 50px #0e0e11',zIndex:'100',background:'#05060e'}}></section>
-        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 120px 80px #05060e',zIndex:'100',background:'#05060e'}}></section>
+        <section
+          className="section-seam"
+          aria-hidden="true"
+          style={{ '--seam-bg': '#05060e', '--seam-shadow': '0 0 80px 50px #0e0e11' } as CSSProperties}
+        />
+        <section
+          className="section-seam"
+          aria-hidden="true"
+          style={{ '--seam-bg': '#05060e', '--seam-shadow': '0 0 120px 80px #05060e' } as CSSProperties}
+        />
         <VisionSection enabled={isLoaded} />
-        <section style={{height:"1px",width:"100%",position:'relative',boxShadow:'0 0 80px 70px #05060e',zIndex:'100',background:'#05060e'}}></section>
+        <section
+          className="section-seam"
+          aria-hidden="true"
+          style={{ '--seam-bg': '#05060e', '--seam-shadow': '0 0 30px 20px #05060e' } as CSSProperties}
+        />
         <SiteFooter />
 
         <LandingNavbar visible={showLandingNavbar} />

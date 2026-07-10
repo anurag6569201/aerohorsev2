@@ -6,8 +6,8 @@ import { gsap } from '../../lib/gsap'
 import '../HeroTypography.css'
 import './VisionSection.css'
 
-const VISION_BG_SRC = '/last.png'
-const VISION_FG_SRC = '/last_man.png'
+const VISION_BG_SRC = '/last.webp'
+const VISION_FG_SRC = '/last_man.webp'
 
 type VisionSectionProps = {
   enabled?: boolean

@@ -137,7 +137,7 @@ export default function DeliverySpecsSection() {
         <div className="delivery-specs__layout">
           <div className="delivery-spec-console">
             <div className="delivery-spec-console__airframe" aria-hidden="true">
-              <img src="./crousal_drones/delivery_drone.png" alt="delivery drone" />
+              <img src="/crousal_drones/delivery_drone.webp" alt="delivery drone" />
             </div>
 
             <div className="delivery-readiness">

@@ -18,5 +18,15 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // This app is built on react-three-fiber, GSAP and Lenis, which are
+      // fundamentally imperative: we mutate Three.js objects (camera.near,
+      // material props) every frame and sync React state from external
+      // scroll/animation systems inside effects. The React Compiler lints
+      // below flag those correct, intentional patterns as errors, so they
+      // are disabled project-wide.
+      'react-hooks/immutability': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+    },
   },
 ])

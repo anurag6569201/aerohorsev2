@@ -129,7 +129,7 @@ export default function LandingNavbar({ visible }: LandingNavbarProps) {
     return () => {
       observer.disconnect()
     }
-  }, [])
+  }, [scrollTo])
 
   useEffect(() => {
     if (!visible) return
@@ -190,7 +190,7 @@ export default function LandingNavbar({ visible }: LandingNavbarProps) {
           navigate('/')
         }}
       >
-        <img className="landing-header__logo" src="/navbar_logo.png" alt="" loading="lazy" decoding="async" />
+        <img className="landing-header__logo" src="/navbar_logo.webp" alt="" loading="lazy" decoding="async" />
       </a>
 
       <nav className="landing-navbar__island" aria-label="Primary" onMouseLeave={() => setHoverIndex(null)}>

@@ -41,11 +41,11 @@ function IndustryIconGlyph({ icon }: { icon: IndustryIcon }) {
 }
 
 const baseImages = [
-  "/industry/ports.png",
-  "/industry/industry.png",
-  "/industry/public_safety.png",
-  "/industry/costline.png",
-  "/industry/smart_city.png"
+  "/industry/ports.webp",
+  "/industry/industry.webp",
+  "/industry/public_safety.webp",
+  "/industry/costline.webp",
+  "/industry/smart_city.webp"
 ]
 const industryImages = [...baseImages, ...baseImages]
 

@@ -1,5 +1,4 @@
 import {
-  createContext,
   useCallback,
   useEffect,
   useMemo,
@@ -12,19 +11,7 @@ import { isMobileExperience } from '../lib/device'
 import { resetWindowScroll } from '../lib/scrollReset'
 import { gsap, ScrollTrigger } from '../lib/gsap'
 import { syncScrollAnimations } from '../lib/scrollTriggerDefaults'
-
-export type ScrollEngineContextValue = {
-  lenis: Lenis | null
-  isReady: boolean
-  start: () => void
-  stop: () => void
-  scrollTo: (
-    target: number | string | HTMLElement,
-    options?: Parameters<Lenis['scrollTo']>[1],
-  ) => void
-}
-
-export const ScrollEngineContext = createContext<ScrollEngineContextValue | null>(null)
+import { ScrollEngineContext, type ScrollEngineContextValue } from './ScrollEngineContext'
 
 type ScrollEngineProviderProps = {
   children: ReactNode

@@ -6,7 +6,7 @@ import { gsap } from '../../lib/gsap'
 import '../HeroTypography.css'
 import './OneEcosystemSection.css'
 
-const ROOFTOP_IMAGE_SRC = '/ecosystem.png'
+const ROOFTOP_IMAGE_SRC = '/ecosystem.webp'
 
 const ONE_ECOSYSTEM_SUBLINE =
   'Drones, pods, docks, and command — unified into a single autonomous operating layer.'

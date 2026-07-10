@@ -225,7 +225,7 @@ export function useScrollExperience({
       requestAnimationFrame(() => requestAnimationFrame(snapToCompletedHero))
     }
 
-    const onScrollClamp = ({ scroll }: any) => {
+    const onScrollClamp = ({ scroll }: { scroll: number }) => {
       if (hasPassedLanding && scroll < landingEndScroll && !isScrollLockedRef.current) {
         scrollTo(landingEndScroll, { immediate: true })
       }

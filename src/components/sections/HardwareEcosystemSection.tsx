@@ -50,8 +50,6 @@ export default function HardwareEcosystemSection({ enabled = true }: HardwareEco
         <div className="hardware-ecosystem__gradient" aria-hidden="true" />
 
         <div className="hardware-ecosystem__header">
-          <br />
-          <p className="hardware-ecosystem__eyebrow">Autonomous Hardware Ecosystem</p>
           <h2 className="hardware-ecosystem__title">Built for Mission-Scale Operations</h2>
         </div>
 

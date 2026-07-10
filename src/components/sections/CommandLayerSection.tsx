@@ -14,9 +14,9 @@ import CinematicCarousel from './Carousel/Carousel'
 
 
 const banners = [
-  "/crousal/img1.png",
-  "/crousal/img2.png",
-  "/crousal/img3.png"
+  "/crousal/img1.webp",
+  "/crousal/img2.webp",
+  "/crousal/img3.webp"
 ];
 
 
@@ -164,7 +164,7 @@ export default function CommandLayerSection({ enabled = true }: CommandLayerSect
         <div
           ref={bgRef}
           className="command-layer__bg"
-          style={{ backgroundImage: `url(/cmd_layer.png)` }}
+          style={{ backgroundImage: `url(/cmd_layer.webp)` }}
         />
       </div>
 
@@ -186,7 +186,7 @@ export default function CommandLayerSection({ enabled = true }: CommandLayerSect
 
         <img 
           ref={manRef}
-          src="/man.png" 
+          src="/man.webp" 
           alt="Command Officer" 
           className="command-layer__man" 
           aria-hidden="true" 

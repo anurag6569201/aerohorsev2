@@ -51,7 +51,7 @@ export const PRODUCT_PAGES: Record<ProductPageId, ProductPageContent> = {
     kicker: 'See earlier. Respond faster.',
     lede:
       'A persistent aerial awareness platform for security teams, ports, campuses, and cities that need live intelligence without operational drag.',
-    imageSrc: '/crousal_drones/surviallance_drone.png',
+    imageSrc: '/crousal_drones/surviallance_drone.webp',
     accent: '#4ad8ff',
     accentAlt: '#8fffcb',
     stats: [
@@ -107,7 +107,7 @@ export const PRODUCT_PAGES: Record<ProductPageId, ProductPageContent> = {
     kicker: 'Long distance autonomy for big terrain.',
     lede:
       'A high-endurance autonomous aircraft for mapping corridors, monitoring infrastructure, and covering remote regions with fewer launches.',
-    imageSrc: '/crousal_drones/fixed_wing.png',
+    imageSrc: '/crousal_drones/fixed_wing.webp',
     accent: '#7df0ff',
     accentAlt: '#ffd166',
     stats: [
@@ -163,7 +163,7 @@ export const PRODUCT_PAGES: Record<ProductPageId, ProductPageContent> = {
     kicker: 'Rescue eyes for every shoreline.',
     lede:
       'A coastal monitoring and response aircraft that spots swimmers in distress, tracks currents, and delivers flotation faster than a boat launch.',
-    imageSrc: '/crousal_drones/beach_drone.png',
+    imageSrc: '/crousal_drones/beach_drone.webp',
     accent: '#1ee6d6',
     accentAlt: '#ff8c42',
     stats: [
@@ -219,7 +219,7 @@ export const PRODUCT_PAGES: Record<ProductPageId, ProductPageContent> = {
     kicker: 'Quiet autonomy at street level.',
     lede:
       'A compact autonomous ground vehicle for campuses, smart communities, industrial sites, and short-haul logistics corridors.',
-    imageSrc: '/crousal_drones/delivery_pod.png',
+    imageSrc: '/crousal_drones/delivery_pod.webp',
     accent: '#a7ff6a',
     accentAlt: '#3dd6ff',
     stats: [
@@ -275,7 +275,7 @@ export const PRODUCT_PAGES: Record<ProductPageId, ProductPageContent> = {
     kicker: 'The station that keeps fleets alive.',
     lede:
       'A robotic docking, charging, data-sync, and weather-shelter station for autonomous drone networks that need repeatable uptime.',
-    imageSrc: '/crousal_drones/skydock.png',
+    imageSrc: '/crousal_drones/skydock.webp',
     accent: '#66e0ff',
     accentAlt: '#b58cff',
     stats: [

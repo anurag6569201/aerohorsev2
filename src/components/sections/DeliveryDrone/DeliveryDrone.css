@@ -82,7 +82,7 @@
   position: absolute;
   inset: -4vh -2vw;
   z-index: 0;
-  background-image: url('/delivery-drone/aerohorse-delivery-hero.jpg');
+  background-image: url('/delivery-drone/aerohorse-delivery-hero.webp');
   background-size: cover;
   background-position: 58% center;
   filter: saturate(1.05) contrast(1.08);

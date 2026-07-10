@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { ScrollEngineContext, type ScrollEngineContextValue } from '../scroll/ScrollEngineProvider'
+import { ScrollEngineContext, type ScrollEngineContextValue } from '../scroll/ScrollEngineContext'
 
 export function useScrollEngine(): ScrollEngineContextValue {
   const context = useContext(ScrollEngineContext)
