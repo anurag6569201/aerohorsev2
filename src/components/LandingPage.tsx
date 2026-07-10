@@ -9,6 +9,8 @@ import { hasCinematicIntroPlayed, markCinematicIntroPlayed } from '../lib/cinema
 import type { DroneViewId } from '../lib/computeDroneCameraViews'
 import type { DroneCalloutOverlay } from '../lib/droneCalloutLayout'
 import { ScrollTrigger } from '../lib/gsap'
+import { resetWindowScroll } from '../lib/scrollReset'
+import { syncScrollAnimations } from '../lib/scrollTriggerDefaults'
 import ScrollEngineProvider from '../scroll/ScrollEngineProvider'
 import CustomCursor from './cursor/CustomCursor'
 import ExperienceOverlays from './overlays/ExperienceOverlays'
@@ -63,6 +65,7 @@ function LandingPageContent() {
   const [landingProgress, setLandingProgress] = useState(() => (skipCinematicIntro ? 1 : 0))
   const [hasCompletedLanding, setHasCompletedLanding] = useState(() => skipCinematicIntro)
   const [heroCanvasActive, setHeroCanvasActive] = useState(true)
+  const [sectionsReady, setSectionsReady] = useState(false)
   const [selectedMesh, setSelectedMesh] = useState<Mesh | null>(null)
   const calloutOverlayRef = useRef<DroneCalloutOverlay | null>(null)
   const isLoaded = videoReady && droneReady
@@ -156,8 +159,10 @@ function LandingPageContent() {
     // scroll-scrubbed intro entirely and reveal the completed hero state.
     const timeoutId = window.setTimeout(() => {
       if (video.readyState < 1) {
-        setScrollDistance(0)
-        setLandingScrollDistance((prev) => (prev > 0 ? prev : 1))
+        const fallbackLanding = Math.round(window.innerHeight * (isMobile ? 0.75 : 1))
+        const fallbackScroll = Math.round(window.innerHeight * (isMobile ? 2.8 : 4.2))
+        setScrollDistance(fallbackScroll)
+        setLandingScrollDistance((prev) => (prev > 0 ? prev : fallbackLanding))
         setActiveView('front')
         setHasCompletedLanding(true)
         setLandingProgress(1)
@@ -194,20 +199,61 @@ function LandingPageContent() {
   }, [landingAutoplay])
 
   useEffect(() => {
-    document.documentElement.classList.toggle('is-loading', !isLoaded)
-    document.body.classList.toggle('is-loading', !isLoaded)
-
-    if (isLoaded) {
-      setTimeout(() => {
-        ScrollTrigger.refresh()
-      }, 100)
+    if (!isLoaded) {
+      document.documentElement.classList.add('is-loading')
+      document.body.classList.add('is-loading')
+      setSectionsReady(false)
+      return
     }
 
+    // Reset before unlocking scroll — mobile Safari restores the pre-refresh
+    // position when `position: fixed` loading locks are removed.
+    resetWindowScroll()
+    document.documentElement.classList.remove('is-loading')
+    document.body.classList.remove('is-loading')
+
+    const refreshTimers = [
+      window.setTimeout(() => {
+        resetWindowScroll()
+        scrollControlRef.current?.snapToLandingEnd()
+        ScrollTrigger.refresh()
+        syncScrollAnimations()
+      }, 0),
+      window.setTimeout(() => {
+        scrollControlRef.current?.snapToLandingEnd()
+        ScrollTrigger.refresh()
+        syncScrollAnimations()
+      }, isMobile ? 180 : 80),
+    ]
+
     return () => {
+      refreshTimers.forEach((timer) => window.clearTimeout(timer))
       document.documentElement.classList.remove('is-loading')
       document.body.classList.remove('is-loading')
     }
-  }, [isLoaded])
+  }, [isLoaded, isMobile])
+
+  useEffect(() => {
+    if (!isLoaded) {
+      setSectionsReady(false)
+      return
+    }
+
+    if (!skipCinematicIntro) {
+      setSectionsReady(true)
+      return
+    }
+
+    // Returning visitors: let the hero snap finish before section pins measure layout.
+    const timer = window.setTimeout(() => {
+      scrollControlRef.current?.snapToLandingEnd()
+      ScrollTrigger.refresh()
+      syncScrollAnimations()
+      setSectionsReady(true)
+    }, isMobile ? 220 : 80)
+
+    return () => window.clearTimeout(timer)
+  }, [isLoaded, isMobile, skipCinematicIntro])
 
   useEffect(() => {
     if (!isLoaded) return
@@ -354,22 +400,22 @@ function LandingPageContent() {
           </div>
         </section>
 
-        <InfraAwakensSection enabled={isLoaded} />
-        <LivingNetworkSection enabled={isLoaded} />
-        <CommandLayerSection enabled={isLoaded} />
+        <InfraAwakensSection enabled={sectionsReady} />
+        <LivingNetworkSection enabled={sectionsReady} />
+        <CommandLayerSection enabled={sectionsReady} />
         <section className="section-seam" aria-hidden="true" />
         <section className="section-seam" aria-hidden="true" />
         <div className="ecosystem-chapter">
           <div className="ecosystem-chapter__ambient" aria-hidden="true" />
-          <HardwareEcosystemSection enabled={isLoaded} />
-          <OneEcosystemSection enabled={isLoaded} />
+          <HardwareEcosystemSection enabled={sectionsReady} />
+          <OneEcosystemSection enabled={sectionsReady} />
         </div>
         <section
           className="section-seam"
           aria-hidden="true"
           style={{ '--seam-bg': '#010818', '--seam-shadow': '0 0 80px 50px #0e0e11' } as CSSProperties}
         />
-        <IndustriesSection enabled={isLoaded} />
+        <IndustriesSection enabled={sectionsReady} />
         <section
           className="section-seam"
           aria-hidden="true"
@@ -380,7 +426,7 @@ function LandingPageContent() {
           aria-hidden="true"
           style={{ '--seam-bg': '#05060e', '--seam-shadow': '0 0 120px 80px #05060e' } as CSSProperties}
         />
-        <VisionSection enabled={isLoaded} />
+        <VisionSection enabled={sectionsReady} />
         <section
           className="section-seam"
           aria-hidden="true"
@@ -390,8 +436,8 @@ function LandingPageContent() {
 
         <LandingNavbar visible={showLandingNavbar} />
         <SectionNavRail visible={showSectionNav} />
-        <ExperienceOverlays enabled={isLoaded} />
-        <CustomCursor enabled={isLoaded} />
+        <ExperienceOverlays enabled={sectionsReady} />
+        <CustomCursor enabled={isLoaded && sectionsReady} />
       </div>
     </>
   )

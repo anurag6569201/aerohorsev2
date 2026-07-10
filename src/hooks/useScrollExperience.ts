@@ -3,6 +3,7 @@ import {
   isMobileExperience,
 } from '../lib/device'
 import { gsap, ScrollTrigger } from '../lib/gsap'
+import { syncScrollAnimations } from '../lib/scrollTriggerDefaults'
 import { useScrollEngine } from './useScrollEngine'
 
 export const LANDING_AUTOPLAY_DURATION = 6.5
@@ -207,6 +208,7 @@ export function useScrollExperience({
 
     let hasPassedLanding = skipCinematicIntro || lenis.scroll >= landingEndScroll
 
+    let snapTimers: number[] = []
     if (skipCinematicIntro) {
       hasLandingForwardStartedRef.current = true
       hasVideoAutoplayStartedRef.current = true
@@ -220,9 +222,14 @@ export function useScrollExperience({
       const snapToCompletedHero = () => {
         scrollTo(landingEndScroll, { immediate: true })
         ScrollTrigger.refresh()
+        syncScrollAnimations()
       }
       requestAnimationFrame(snapToCompletedHero)
       requestAnimationFrame(() => requestAnimationFrame(snapToCompletedHero))
+      snapTimers = [
+        window.setTimeout(snapToCompletedHero, isMobile ? 160 : 60),
+        window.setTimeout(snapToCompletedHero, isMobile ? 360 : 160),
+      ]
     }
 
     const onScrollClamp = ({ scroll }: { scroll: number }) => {
@@ -252,6 +259,7 @@ export function useScrollExperience({
 
     return () => {
       if (autoplayTimer) window.clearTimeout(autoplayTimer)
+      snapTimers.forEach((timer) => window.clearTimeout(timer))
       detachUserScrollListeners()
       cancelVideoAutoplay()
       if (scrollControlRef) {

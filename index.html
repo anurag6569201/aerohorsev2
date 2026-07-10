@@ -18,6 +18,13 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Reset scroll before React boots — mobile browsers restore position on refresh and break Lenis/ScrollTrigger layout. -->
+    <script>
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual'
+      }
+      window.scrollTo(0, 0)
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
